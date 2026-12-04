@@ -58,10 +58,37 @@ async function priceStatus(path, response) {
 
 // Pages without a stored copy (search results, extra filters, new products) render
 // live and read the database. Each address is rendered at most once per
-// UNSTORED_CACHE_SECONDS per data center, so crawlers cannot multiply database reads.
-const UNSTORED_CACHE_SECONDS = 1800;
+// UNSTORED_CACHE_SECONDS per data center.
+const UNSTORED_CACHE_SECONDS = 6 * 3600;
+
+// Tracking tags never change the page; they are dropped before looking for a stored copy.
+const TRACKING_PARAM = /^(utm_[a-z]+|fbclid|gclid|gbraid|wbraid|msclkid|yclid|dclid|igshid|mc_[a-z]+|ref|ref_src|_ga|_gl|srsltid)$/i;
+// Crawlers walking filter combinations were the main source of database egress
+// (the free plan allows 5 GB a month). They get the stored page for the bare path.
+const CRAWLER = /bot|crawl|spider|slurp|mediapartners|adsbot|facebookexternalhit|preview|fetch|scan|python|curl|wget|httpx|go-http|java\/|headless|lighthouse|ahrefs|semrush|petal|bytespider|gptbot|claude|perplexity|yeti|daum/i;
+
+function withoutTracking(params) {
+  const kept = new URLSearchParams();
+  for (const [key, value] of params) if (!TRACKING_PARAM.test(key)) kept.append(key, value);
+  return kept;
+}
+
+async function storedFallback(env, url, path) {
+  const bare = await env.ASSETS.fetch(new URL(await storedName(path, new URLSearchParams()), url.origin));
+  if (!bare.ok) return null;
+  const response = staticResponse(bare);
+  const headers = new Headers(response.headers);
+  // The filtered address is not a separate page for search engines.
+  headers.set("X-Robots-Tag", "noindex, follow");
+  headers.set("X-Dropped-Fallback", "1");
+  return new Response(response.body, { status: 200, headers });
+}
 
 async function renderUnstored(request, env, ctx, path, url) {
+  if (url.search && CRAWLER.test(request.headers.get("user-agent") || "")) {
+    const fallback = await storedFallback(env, url, path);
+    if (fallback) return fallback;
+  }
   const cacheable = request.method === "GET" && !request.headers.has("RSC") && !url.searchParams.has("_rsc");
   if (cacheable) {
     const cached = await caches.default.match(request);
@@ -89,7 +116,7 @@ async function serve(request, env, ctx, url) {
   let path = url.pathname.replace(/\.rsc$/, "");
   if (path === "/index") path = "/";
   if (path.length > 1) path = path.replace(/\/$/, "");
-  const params = new URLSearchParams(url.search);
+  const params = withoutTracking(new URLSearchParams(url.search));
   params.delete("_rsc");
 
   const stored = await env.ASSETS.fetch(new URL(await storedName(path, params), url.origin));

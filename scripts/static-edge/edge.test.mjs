@@ -86,9 +86,51 @@ test('a page without a stored copy renders live once and is then served from the
   const request = new Request('https://dropped.kr/?q=%EC%83%9D%EC%88%98');
   const first = await f.edge.fetch(request, f.env, f.ctx);
   assert.equal(first.status, 200);
-  assert.match(first.headers.get('Cache-Control'), /max-age=1800/);
+  assert.match(first.headers.get('Cache-Control'), /max-age=21600/);
   await Promise.all(f.jobs);
   const second = await f.edge.fetch(request, f.env, f.ctx);
   assert.match(await second.text(), /fresh price/);
   assert.equal(f.renders, 1, 'the second view must not render (and read the database) again');
+});
+
+async function storedPath(path) {
+  const digest = new Uint8Array(await webcrypto.subtle.digest('SHA-1', new TextEncoder().encode(path)));
+  return `/__static/${Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('')}.html`;
+}
+
+function onlyBareStored(f, bare) {
+  f.env.ASSETS.fetch = async (url) => (new URL(url).pathname === bare
+    ? new Response('<html>stored home</html>')
+    : new Response('missing', { status: 404 }));
+}
+
+test('crawlers on unstored filter addresses get the stored bare page without a database render', async () => {
+  const f = fixture();
+  onlyBareStored(f, await storedPath('/'));
+  const request = new Request('https://dropped.kr/?hx=1&tt=2&sec=price', { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1)' } });
+  const response = await f.edge.fetch(request, f.env, f.ctx);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('X-Dropped-Fallback'), '1');
+  assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, follow');
+  assert.match(await response.text(), /stored home/);
+  assert.equal(f.renders, 0);
+});
+
+test('people on unstored filter addresses still get the live page', async () => {
+  const f = fixture();
+  onlyBareStored(f, await storedPath('/'));
+  const request = new Request('https://dropped.kr/?hx=1', { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0) Chrome/131 Safari/537.36' } });
+  const response = await f.edge.fetch(request, f.env, f.ctx);
+  assert.match(await response.text(), /fresh price/);
+  assert.equal(f.renders, 1);
+});
+
+test('tracking tags are ignored when looking for the stored page', async () => {
+  const f = fixture();
+  onlyBareStored(f, await storedPath('/'));
+  const request = new Request('https://dropped.kr/?utm_source=x&fbclid=abc', { headers: { 'User-Agent': 'Mozilla/5.0 Chrome/131' } });
+  const response = await f.edge.fetch(request, f.env, f.ctx);
+  assert.equal(response.headers.get('X-Dropped-Static'), '1');
+  assert.match(await response.text(), /stored home/);
+  assert.equal(f.renders, 0);
 });
