@@ -6,7 +6,7 @@ const DYNAMIC = /^\/(api|go|_next)(\/|$)/;
 // Retail pages can refresh within the Workers Free subrequest budget. The
 // Supabase-heavy homepage needs a scheduled static rebuild instead.
 const LIVE_CONTENT = /^\/store-deals(?:\/.*)?$/;
-const LIVE_CACHE_SECONDS = 300;
+const LIVE_CACHE_SECONDS = 1800;
 
 const extensionFor = (path) => (/\.(xml|txt)$/.exec(path)?.[0] ?? ".html");
 
@@ -122,7 +122,7 @@ async function serve(request, env, ctx, url) {
   const stored = await env.ASSETS.fetch(new URL(await storedName(path, params), url.origin));
   // Serve the existing copy immediately on a cold cache, then refresh it in
   // the background. This avoids a slow first view during a price-feed refresh.
-  // Each cache entry expires after five minutes; a failed refresh leaves the
+  // Each cache entry expires after thirty minutes (fewer CPU-heavy renders); a failed refresh leaves the
   // dated stored copy visible instead of presenting a failed fetch as current.
   if (request.method === "GET" && LIVE_CONTENT.test(path) && stored.ok &&
       !request.headers.has("RSC") && !url.searchParams.has("_rsc")) {
