@@ -78,6 +78,7 @@ function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
 gtag('config', 'G-JWW2TT83XK');`}
         </Script>
+        <Script id="adsense-loader" strategy="lazyOnload">{"var s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8157291840297932';document.head.appendChild(s);"}</Script>
       </body>
     </html>
   );
