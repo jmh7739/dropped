@@ -106,18 +106,30 @@ def ott():
 def market_prices():
     today = datetime.now(KST)
     category, item = [('100', '111'), ('200', '211'), ('400', '411')][today.toordinal() % 3]
-    data = json.loads(request('B552845/perDay/price', {
-        'pageNo': '1', 'numOfRows': '100',
-        'cond[exmn_ymd::GTE]': (today - timedelta(days=7)).strftime('%Y%m%d'),
-        'cond[exmn_ymd::LTE]': today.strftime('%Y%m%d'),
-        'cond[ctgry_cd::EQ]': category, 'cond[item_cd::EQ]': item,
-        'returnType': 'JSON'}))
-    rows = [select(row, ('exmn_ymd', 'item_nm', 'exmn_dd_prc', 'exmn_dd_cnvs_prc',
-        'se_cd', 'se_nm', 'ctgry_nm', 'item_cd', 'vrty_cd', 'vrty_nm', 'grd_cd',
-        'grd_nm', 'mrkt_cd', 'mrkt_nm', 'unit', 'unit_sz')) for row in items(data)]
-    if not rows:
+    rows = []
+    # The API returns the window oldest-first, so a single 100-row page only
+    # ever held the first one or two survey days. Read every page, then keep
+    # the most recent survey date so the page shows current reference prices.
+    for page in range(1, 21):
+        data = json.loads(request('B552845/perDay/price', {
+            'pageNo': str(page), 'numOfRows': '100',
+            'cond[exmn_ymd::GTE]': (today - timedelta(days=7)).strftime('%Y%m%d'),
+            'cond[exmn_ymd::LTE]': today.strftime('%Y%m%d'),
+            'cond[ctgry_cd::EQ]': category, 'cond[item_cd::EQ]': item,
+            'returnType': 'JSON'}))
+        received = items(data)
+        rows.extend(select(row, ('exmn_ymd', 'item_nm', 'exmn_dd_prc', 'exmn_dd_cnvs_prc',
+            'se_cd', 'se_nm', 'ctgry_nm', 'item_cd', 'vrty_cd', 'vrty_nm', 'grd_cd',
+            'grd_nm', 'mrkt_cd', 'mrkt_nm', 'unit', 'unit_sz')) for row in received)
+        if len(received) < 100:
+            break
+    else:
+        raise ValueError('market price response exceeded page limit')
+    dated = [row for row in rows if str(row.get('exmn_ymd', '')).isdigit()]
+    if not dated:
         raise ValueError('empty market price response')
-    return rows
+    latest = max(str(row['exmn_ymd']) for row in dated)
+    return [row for row in dated if str(row['exmn_ymd']) == latest]
 
 
 def tourism():

@@ -14,6 +14,23 @@ SPEC.loader.exec_module(collector)
 
 
 class PublicDataTests(unittest.TestCase):
+    def test_market_prices_keep_latest_survey_date_across_pages(self):
+        days = ['20261130'] * 100 + ['20261201'] * 60 + ['20261204'] * 30
+        calls = []
+
+        def fake_request(path, params, key_name='serviceKey'):
+            page = int(params['pageNo'])
+            calls.append(page)
+            chunk = days[(page - 1) * 100:page * 100]
+            rows = [{'exmn_ymd': d, 'item_nm': '배추', 'exmn_dd_prc': '9000'} for d in chunk]
+            return json.dumps({'data': rows}).encode()
+
+        with patch.object(collector, 'request', side_effect=fake_request):
+            result = collector.market_prices()
+        self.assertEqual(calls, [1, 2])
+        self.assertEqual(len(result), 30)
+        self.assertEqual({row['exmn_ymd'] for row in result}, {'20261204'})
+
     def test_exam_schedule_reads_second_page(self):
         year = collector.datetime.now(collector.KST).year
         calls = []
