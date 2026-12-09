@@ -86,4 +86,20 @@ assert.match(sitemap, /lastModified/);
 const privacy = fs.readFileSync('app/privacy/page.tsx', 'utf8');
 for (const word of ['국외 이전', '행태정보', 'adssettings.google.com', 'aboutads.info', '118', '1833-6972', '1301', '182', '개인정보 보호책임자', '2026년 11월 15일', 'Cloudflare']) assert.ok(privacy.includes(word), word);
 
+// 9. Static store-deal pages recompute "checked within 48 hours" in the browser.
+const retailStatus = load('lib/retail.ts');
+const seen = '2026-12-06T20:54:25Z', built = Date.parse('2026-12-08T16:30:00Z'), viewed = Date.parse('2026-12-09T00:48:00Z');
+const offer = { startDate: null, endDate: null, lastSeenAt: seen };
+assert.equal(retailStatus.offerStatus(offer, built), 'current');
+assert.equal(retailStatus.offerStatus(offer, viewed), 'old', 'a 52-hour-old check is not recent');
+assert.equal(retailStatus.offerStatusLabel('old'), '이전 확인 기록');
+assert.match(retailStatus.offerStatusNotice('old'), /48시간/);
+assert.equal(retailStatus.offerStatusNotice('current'), null);
+const dealPage = fs.readFileSync('app/store-deals/[id]/page.tsx', 'utf8');
+assert.ok(!dealPage.includes('공식 원문에서 최근 확인'), 'detail page must not freeze the recent label at build time');
+assert.equal((dealPage.match(/<RetailOfferStatus /g) || []).length, 2);
+const statusComponent = fs.readFileSync('components/RetailOfferStatus.tsx', 'utf8');
+assert.match(statusComponent, /^'use client'/);
+assert.match(statusComponent, /useEffect/);
+
 console.log('PASS: affiliate notices by link, brand wording, fallbacks, paged store deals, price analysis, guide cases, sitemap priority, privacy policy');

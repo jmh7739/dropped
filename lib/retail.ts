@@ -52,6 +52,14 @@ export function offerStatus(o: RetailOffer, now = Date.now()): 'current' | 'upco
   const age = now - Date.parse(o.lastSeenAt);
   return age >= -60000 && age <= 48 * 3600000 ? 'current' : 'old';
 }
+export function offerStatusLabel(state: ReturnType<typeof offerStatus>) {
+  return state === 'ended' ? '종료된 행사' : state === 'old' ? '이전 확인 기록' : state === 'upcoming' ? '예정 행사' : '공식 원문에서 최근 확인';
+}
+export function offerStatusNotice(state: ReturnType<typeof offerStatus>) {
+  if (state === 'ended') return '공개된 행사 기간이 지났습니다. 아래 금액은 과거 관측 기록이며 현재 구매 가능 가격으로 볼 수 없습니다.';
+  if (state === 'old') return '48시간 이내에 다시 확인하지 못했습니다. 아래 금액은 과거 관측 기록이며 현재 구매 가능 가격으로 볼 수 없습니다.';
+  return null;
+}
 export function bundlePrice(o: Pick<Observation, 'unitPrice' | 'buyQuantity' | 'giftQuantity'>) {
   if (!Number.isSafeInteger(o.unitPrice) || !o.unitPrice || o.unitPrice < 1 || !Number.isSafeInteger(o.buyQuantity) || !o.buyQuantity || o.buyQuantity < 1 || !Number.isSafeInteger(o.giftQuantity) || o.giftQuantity === null || o.giftQuantity < 0) return null;
   const total = o.unitPrice * o.buyQuantity;
