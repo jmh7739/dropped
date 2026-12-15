@@ -4,7 +4,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getProductReport } from "@/lib/products";
 import { getRelatedDeals } from "@/lib/deals";
-import { formatWon, timeAgo, observedAtLabel } from "@/lib/format";
+import { formatWon, observedAtLabel } from "@/lib/format";
+import TimeAgo from "@/components/TimeAgo";
+import StalePriceNotice from "@/components/StalePriceNotice";
 import { priceStats, buyVerdict, isFreshPriceObservation, stalePriceVerdict, dailyPricePoints, isPricePageIndexable } from "@/lib/priceReport";
 import { PLATFORM_LABEL, Platform } from "@/lib/types";
 import { dropScore } from "@/lib/dropMetrics";
@@ -215,14 +217,14 @@ export default async function ProductPricePage({
             <div className="mt-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-medium text-blue-900">
               요즘 뜨는 상품으로 새로 등록됐습니다. 가격 이력 수집을 준비하고 있습니다.
             </div>
-          ) : !freshObservation ? (
-            <div className="mt-3 rounded-lg border border-gray-300 bg-gray-100 px-3 py-2 text-sm font-medium text-gray-800">
-              마지막 가격 확인이 48시간을 넘었습니다. 아래 가격은 이력이며 현재 판매가와 구매 판정은 판매 페이지에서 다시 확인해 주세요.
-            </div>
-          ) : !r.hasActiveDeal && (
-            <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">
-              이 특가는 종료되었거나 판매 페이지 가격이 바뀌었을 수 있습니다. 마지막 수집 가격 기준으로 비슷한 현재 특가를 확인해 주세요.
-            </div>
+          ) : (
+            <StalePriceNotice lastCheckedAt={r.lastCheckedAt} initialStale={!freshObservation}>
+              {!r.hasActiveDeal && (
+                <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">
+                  이 특가는 종료되었거나 판매 페이지 가격이 바뀌었을 수 있습니다. 마지막 수집 가격 기준으로 비슷한 현재 특가를 확인해 주세요.
+                </div>
+              )}
+            </StalePriceNotice>
           )}
 
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
@@ -264,7 +266,7 @@ export default async function ProductPricePage({
             )}
             {r.lastCheckedAt && (
               <div className="mt-2 text-sm text-gray-600" suppressHydrationWarning>
-                마지막 자동 관측: {timeAgo(r.lastCheckedAt)}
+                마지막 자동 관측: <TimeAgo iso={r.lastCheckedAt} />
               </div>
             )}
           </div>

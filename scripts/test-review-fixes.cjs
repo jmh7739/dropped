@@ -112,4 +112,15 @@ assert.match(cards, /^'use client'/);
 assert.match(cards, /useEffect/);
 assert.match(cards, /visibleHighlights\(/);
 
+// 11. Relative ages and the 48-hour price warning are not frozen in stored HTML.
+for (const file of ['app/page.tsx', 'app/category/[slug]/page.tsx', 'app/price/[id]/page.tsx', 'components/PriceReport.tsx']) {
+  assert.ok(!/\{timeAgo\(/.test(fs.readFileSync(file, 'utf8')), file + ' renders a build-time relative age');
+}
+assert.match(fs.readFileSync('app/price/[id]/page.tsx', 'utf8'), /<StalePriceNotice /);
+for (const file of ['components/TimeAgo.tsx', 'components/StalePriceNotice.tsx']) {
+  const source = fs.readFileSync(file, 'utf8');
+  assert.match(source, /^'use client'/);
+  assert.match(source, /useEffect/);
+}
+
 console.log('PASS: affiliate notices by link, brand wording, fallbacks, paged store deals, price analysis, guide cases, sitemap priority, privacy policy');

@@ -1,3 +1,4 @@
+import TimeAgo from "@/components/TimeAgo";
 import { withOg } from "@/lib/seo";
 import RetailHighlights from '@/components/RetailHighlights';
 import { compareObservedAverage } from '@/lib/price-comparison';
@@ -6,7 +7,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDeals, getCuratedDeals, getLastPriceUpdate, sortDealList, SortKey, PriceStatusKey } from "@/lib/deals";
 import { normalizeProductImage, productImageQuality, searchProducts, usableProductTitle } from "@/lib/products";
-import { timeAgo, observedAtLabel } from "@/lib/format";
+import { observedAtLabel } from "@/lib/format";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { isHealthDeal, headlineDropRate, dropScore, hotDealScore, isVerifiedBestDeal, isVerifiedListing } from "@/lib/dropMetrics";
 import DealGrid from "@/components/DealGrid";
@@ -528,7 +529,7 @@ export default async function Home({
           {lastUpdate && (
             <p className="flex items-center gap-1.5 whitespace-nowrap text-sm text-gray-600" suppressHydrationWarning>
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-              가격 확인 {timeAgo(lastUpdate)}
+              가격 확인 <TimeAgo iso={lastUpdate} />
             </p>
           )}
         </div>

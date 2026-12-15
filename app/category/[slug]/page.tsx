@@ -1,9 +1,9 @@
+import TimeAgo from "@/components/TimeAgo";
 import { withOg } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDeals, getLastPriceUpdate, SortKey, PriceStatusKey, PRICE_STATUS } from "@/lib/deals";
-import { timeAgo } from "@/lib/format";
 import { hotDealScore, isVerifiedBestDeal, limitHealthDeals } from "@/lib/dropMetrics";
 import { categoryHref, PAGE_SIZE } from "@/lib/nav";
 import { CATEGORIES } from "@/lib/types";
@@ -190,7 +190,7 @@ export default async function CategoryPage({
         {lastUpdate && (
           <p className="flex items-center gap-1.5 whitespace-nowrap" suppressHydrationWarning>
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-            가격 확인 {timeAgo(lastUpdate)}
+            가격 확인 <TimeAgo iso={lastUpdate} />
           </p>
         )}
       </div>

@@ -1,8 +1,8 @@
+import TimeAgo from "@/components/TimeAgo";
 import { formatWon } from "@/lib/format";
 import type { DropScoreResult } from "@/lib/dropMetrics";
 import { averagePeriodLabel, lowestPeriodLabel } from "@/lib/dropMetrics";
 import { PriceStats, Verdict } from "@/lib/priceReport";
-import { timeAgo } from "@/lib/format";
 
 /** 가격 리포트: 최종 판정 배너 + 가격 분석표 + 신뢰도. */
 export default function PriceReport({
@@ -79,7 +79,7 @@ export default function PriceReport({
           <span>추적 {d}일</span>
           <span>가격 관측 {stats.observedDays}일</span>
           <span>원본 수집 {stats.points}회</span>
-          {lastCheckedAt && <span suppressHydrationWarning>최근 확인 {timeAgo(lastCheckedAt)}</span>}
+          {lastCheckedAt && <span suppressHydrationWarning>최근 확인 <TimeAgo iso={lastCheckedAt} /></span>}
         </div>
         {!stats.enoughData && <p className="mt-2 text-sm font-medium text-amber-700">가격 이력 부족 · 판정 참고용</p>}
         {ageHours > 24 && <p className="mt-2 text-sm font-medium text-amber-700">마지막 확인 이후 가격이 바뀌었을 수 있습니다.</p>}
