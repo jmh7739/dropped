@@ -102,4 +102,14 @@ const statusComponent = fs.readFileSync('components/RetailOfferStatus.tsx', 'utf
 assert.match(statusComponent, /^'use client'/);
 assert.match(statusComponent, /useEffect/);
 
+// 10. The stored homepage drops store offers that have aged out since the build.
+const highlight = { priceKind: 'promotion', startDate: null, endDate: null, lastSeenAt: '2026-12-08T19:01:00Z', unitPrice: 2500, buyQuantity: 1, giftQuantity: 1 };
+assert.equal(retailStatus.visibleHighlights([highlight], Date.parse('2026-12-10T09:08:00Z')).length, 1);
+assert.equal(retailStatus.visibleHighlights([highlight], Date.parse('2026-12-15T00:41:00Z')).length, 0, 'a six-day-old check is not an offer to check today');
+assert.match(fs.readFileSync('components/RetailHighlights.tsx', 'utf8'), /<RetailHighlightCards /);
+const cards = fs.readFileSync('components/RetailHighlightCards.tsx', 'utf8');
+assert.match(cards, /^'use client'/);
+assert.match(cards, /useEffect/);
+assert.match(cards, /visibleHighlights\(/);
+
 console.log('PASS: affiliate notices by link, brand wording, fallbacks, paged store deals, price analysis, guide cases, sitemap priority, privacy policy');

@@ -67,6 +67,7 @@ export function bundlePrice(o: Pick<Observation, 'unitPrice' | 'buyQuantity' | '
   return { total, quantity, each: total / quantity };
 }
 export const canAddToShopping = (o: RetailOffer, now = Date.now()) => o.priceKind !== 'reference' && offerStatus(o, now) === 'current' && !!bundlePrice(o);
+export const visibleHighlights = <T extends Parameters<typeof canAddToShopping>[0]>(offers: T[], now = Date.now()) => offers.filter(o => canAddToShopping(o, now));
 // An old SKU reused for a different product must not create a false price change.
 export function comparableHistory(o: RetailOffer) {
   return o.history.filter(h => (h.priceKind ?? 'promotion') === (o.priceKind ?? 'promotion') && h.name === o.name && (!o.barcode || h.barcode === o.barcode) && bundlePrice(h));
