@@ -5,6 +5,7 @@ GitHub Actions secret and is never written to files or error messages.
 """
 
 from datetime import datetime, timedelta, timezone
+from http.client import HTTPException
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.error import HTTPError, URLError
@@ -34,7 +35,7 @@ def request(path, params, key_name='serviceKey'):
         except HTTPError as exc:
             if exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
                 raise
-        except (URLError, TimeoutError):
+        except (URLError, TimeoutError, ConnectionError, HTTPException):
             if attempt == 2:
                 raise
         time.sleep(1 + attempt * 2)
