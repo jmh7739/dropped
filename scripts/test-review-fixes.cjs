@@ -123,4 +123,16 @@ for (const file of ['components/TimeAgo.tsx', 'components/StalePriceNotice.tsx']
   assert.match(source, /useEffect/);
 }
 
+// 12. Buying advice describes the last checked price, never "the price now":
+// on 2026-12-23 a price last seen 11-26 was still called safe to buy.
+for (const current of [9000, 9500, 12000]) {
+  const days = Array.from({ length: 20 }, (_, i) => ({ price: i === 0 ? 9000 : 9400 + i * 100, collectedAt: new Date(Date.parse('2026-11-07T03:00:00Z') + i * 86400000).toISOString() }));
+  const old = analysis.analyzePriceHistory(days, { ...stats, current, percentile: 9, enoughData: true }, Date.parse('2026-12-23T00:00:00Z'));
+  const text = [...old.paragraphs, ...old.whenToBuy].join(' ');
+  assert.ok(!/지금 가격|지금보다|손해 보는 시점/.test(text), text);
+  assert.match(old.whenToBuy.join(' '), /마지막 확인가/);
+  assert.match(text, /최저가 9,000원은 11월 7일에/);
+  assert.ok(!/\d+일 전/.test(text), 'relative days freeze in stored pages');
+}
+
 console.log('PASS: affiliate notices by link, brand wording, fallbacks, paged store deals, price analysis, guide cases, sitemap priority, privacy policy');

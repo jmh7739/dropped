@@ -53,17 +53,17 @@ export function analyzePriceHistory(history: PricePoint[], stats: PriceStats, no
     : stats.current >= band.high
       ? "자주 보인 가격대의 위쪽"
       : "자주 보인 가격대 안";
-  paragraphs.push(`마지막 확인가 ${won(stats.current)}은 ${position}에 있습니다. 기록 중 지금보다 낮았던 날은 ${stats.percentile}%이고, 기록상 최저가 ${won(min)}은 ${daysSinceLowest === 0 ? "오늘" : `${daysSinceLowest}일 전(${kstDate(lowestDay.collectedAt)})`} 마지막으로 나타났습니다.${atLowCount > 1 ? ` 최저가 근처(2% 이내)는 ${atLowCount}일 관측돼, 한 번뿐인 오류값은 아닌 것으로 보입니다.` : " 최저가 근처 가격은 하루만 관측돼, 일시적인 쿠폰·오류 가격이었을 수도 있습니다."}`);
+  paragraphs.push(`마지막 확인가 ${won(stats.current)}은 ${position}에 있습니다. 기록 중 이보다 낮았던 날은 ${stats.percentile}%이고, 기록상 최저가 ${won(min)}은 ${kstDate(lowestDay.collectedAt)}에 마지막으로 나타났습니다.${atLowCount > 1 ? ` 최저가 근처(2% 이내)는 ${atLowCount}일 관측돼, 한 번뿐인 오류값은 아닌 것으로 보입니다.` : " 최저가 근처 가격은 하루만 관측돼, 일시적인 쿠폰·오류 가격이었을 수도 있습니다."}`);
 
   if (!stats.enoughData) {
     whenToBuy.push(`추적 ${stats.trackedDays}일, 관측일 ${stats.observedDays}일이라 판단 기준(14일·14일)에 못 미칩니다. 아래 기준은 참고만 하세요.`);
   }
   if (stats.current <= min * 1.02) {
-    whenToBuy.push(`지금 가격이 기록상 최저가 수준입니다. 필요한 상품이라면 옵션·배송비를 확인한 뒤 사도 기록상 손해 보는 시점은 아닙니다.`);
+    whenToBuy.push(`마지막 확인가는 기록상 최저가 수준입니다. 판매 페이지의 현재 가격이 ${won(stats.current)} 이하인지, 옵션·배송비가 같은지 먼저 확인하세요.`);
   } else if (stats.current <= band.low) {
-    whenToBuy.push(`자주 보인 가격대보다 낮습니다. 최저가 ${won(min)}까지 기다릴지는 ${daysSinceLowest > 30 ? "최저가가 한 달 넘게 나오지 않았다는 점" : "최저가가 최근에도 나왔다는 점"}을 함께 고려하세요.`);
+    whenToBuy.push(`마지막 확인가는 자주 보인 가격대의 아래쪽입니다. 최저가 ${won(min)}까지 기다릴지는 ${daysSinceLowest > 30 ? "최저가가 한 달 넘게 나오지 않았다는 점" : "최저가가 최근에도 나왔다는 점"}을 함께 고려하세요.`);
   } else {
-    whenToBuy.push(`급하지 않다면 ${won(band.low)} 이하로 내려올 때를 기다리는 편이 기록상 유리합니다. 이 가격대는 기록한 날의 약 4분의 1에서 관측됐습니다.`);
+    whenToBuy.push(`마지막 확인가는 기록 중 낮은 편이 아닙니다. 급하지 않다면 ${won(band.low)} 이하로 내려올 때를 기다리는 편이 기록상 유리합니다. 이 가격대는 기록한 날의 약 4분의 1에서 관측됐습니다.`);
   }
   whenToBuy.push("가격 기준 저장 기능에 목표가를 넣어 두면, 다음 방문 때 마지막 수집 가격과 비교해 보여 줍니다. 자동 알림은 보내지 않습니다.");
   return { paragraphs, whenToBuy, band };
