@@ -36,3 +36,19 @@ test("a quota refusal opens the circuit so the project is not asked again", asyn
   assert.equal(p.stats.refused, 3);
   await p.close();
 });
+
+test("the build stops asking the database once its byte budget is used, and keeps earlier answers", async () => {
+  let calls = 0;
+  const { server, stats } = createProxy({
+    upstream: "https://db.example", maxBytes: 10,
+    fetchImpl: async () => { calls += 1; return new Response("[1,2,3,4,5]", { status: 200 }); },
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  assert.equal((await fetch(`${base}/rest/v1/a`)).status, 200);
+  assert.equal((await fetch(`${base}/rest/v1/b`)).status, 502);
+  assert.equal(await (await fetch(`${base}/rest/v1/a`)).text(), "[1,2,3,4,5]");
+  assert.equal(calls, 1);
+  assert.match(stats.circuit, /budget/);
+  await new Promise((r) => server.close(r));
+});

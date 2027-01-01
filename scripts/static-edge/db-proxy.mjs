@@ -4,6 +4,8 @@
 //  - The first 402 (quota) answer, or three server failures in a row, opens a circuit:
 //    every later request is refused locally (402/502, statuses the client does not retry), so a blocked project is asked once,
 //    and pages fall back to the static price snapshot.
+//  - After maxBytes of answers in one build the circuit opens too: answers already read stay
+//    available, everything else falls back to the snapshot (free plan: 5 GB a month in total).
 //  - Counts the bytes received from the database and writes them to a stats file.
 // Usage: node scripts/static-edge/db-proxy.mjs <port> <stats-file>   (env: SUPABASE_URL)
 import http from "node:http";
@@ -14,7 +16,9 @@ import path from "node:path";
 
 const HOP = new Set(["host", "connection", "content-length", "accept-encoding", "transfer-encoding", "keep-alive"]);
 
-export function createProxy({ upstream, fetchImpl = fetch, onStats = () => {} }) {
+export const MAX_BUILD_BYTES = 15_000_000;
+
+export function createProxy({ upstream, fetchImpl = fetch, onStats = () => {}, maxBytes = MAX_BUILD_BYTES }) {
   const cache = new Map();
   const stats = { requests: 0, upstreamRequests: 0, cacheHits: 0, refused: 0, bytes: 0, statuses: {}, circuit: null };
   let serverFailures = 0;
@@ -67,6 +71,7 @@ export function createProxy({ upstream, fetchImpl = fetch, onStats = () => {} })
     if (upstreamRes.status === 402) stats.circuit = "402 quota";
     else if (upstreamRes.status >= 500) { serverFailures += 1; if (serverFailures >= 3) stats.circuit = `${upstreamRes.status} server`; }
     else serverFailures = 0;
+    if (!stats.circuit && stats.bytes >= maxBytes) stats.circuit = `build budget of ${maxBytes} bytes used`;
     const outHeaders = {};
     upstreamRes.headers.forEach((v, k) => { if (!HOP.has(k) && k !== "content-encoding") outHeaders[k] = v; });
     if (cacheable && upstreamRes.status >= 200 && upstreamRes.status < 300) cache.set(key, { status: upstreamRes.status, headers: outHeaders, body: buf });

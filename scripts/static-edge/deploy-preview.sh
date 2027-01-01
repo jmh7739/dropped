@@ -35,7 +35,7 @@ DB_PROXY="$DB_PROXY" node -e '
 const fs = require("fs");
 const names = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "NEXT_PUBLIC_SITE_URL"];
 const value = (n) => (n.endsWith("SUPABASE_URL") ? process.env.DB_PROXY : process.env[n] ?? "");
-fs.writeFileSync("dist/server/.dev.vars", names.map(n => `${n}=${value(n)}`).join("\n") + "\n", { mode: 0o600 });
+fs.writeFileSync("dist/server/.dev.vars", names.map(n => `${n}=${value(n)}`).concat(`SUPABASE_BUILD_PROXY=${process.env.DB_PROXY}`).join("\n") + "\n", { mode: 0o600 });
 '
 
 npx --no-install wrangler dev --config dist/server/wrangler.json --port "$PORT" --ip 127.0.0.1 --log-level error > /tmp/dropped-preview-dev.log 2>&1 &

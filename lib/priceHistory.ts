@@ -5,7 +5,9 @@ import { getSnapshotIndex, getSnapshotProduct, toPricePoints } from "./priceSnap
 async function queryHistory(ids: number[], since?: string): Promise<Map<number, PricePoint[]>> {
   const byProduct = new Map<number, PricePoint[]>();
   if (!supabase || !ids.length) return byProduct;
-  const cutoff = new Date().toISOString();
+  // Rounded times keep repeated reads identical, so the rebuild's proxy can answer them from memory.
+  const cutoff = new Date(Math.ceil(Date.now() / 600_000) * 600_000).toISOString();
+  if (since) since = new Date(Math.floor(Date.parse(since) / 3600_000) * 3600_000).toISOString();
   for (let offset = 0; ; offset += 1000) {
     let query = supabase.from("price_history").select("id,product_id,price,collected_at")
       .gt("price", 0).lte("collected_at", cutoff)
