@@ -171,13 +171,13 @@ export interface TrackedProductRow extends ProductSearchRow {
 }
 
 /** DB를 읽지 못할 때 정적 사본에서 최근 14일 안에 확인한 상품을 찾는다(최근 확인순). */
-async function snapshotRows(limit: number, term = ""): Promise<TrackedProductRow[]> {
+async function snapshotRows(limit: number, term = "", category = ""): Promise<TrackedProductRow[]> {
   const index = await getSnapshotIndex();
   if (!index) return [];
   const words = term.toLowerCase().split(/\s+/).filter(Boolean);
   const since = Date.now() - 14 * 86400_000;
   const ids = Object.entries(index.products)
-    .filter(([, p]) => p.current && p.lastCheckedAt && Date.parse(p.lastCheckedAt) >= since && usableProductTitle(p.title)
+    .filter(([, p]) => p.current && p.lastCheckedAt && (!category || p.categorySlug === category) && Date.parse(p.lastCheckedAt) >= since && usableProductTitle(p.title)
       && productImageQuality(normalizeProductImage(p.imageUrl)) > 0 && words.every((w) => p.title.toLowerCase().includes(w)))
     .sort(([, a], [, b]) => Date.parse(b.lastCheckedAt!) - Date.parse(a.lastCheckedAt!) || (b.observedDays ?? 0) - (a.observedDays ?? 0))
     .slice(0, limit).map(([id]) => Number(id));
@@ -201,6 +201,12 @@ async function snapshotRows(limit: number, term = ""): Promise<TrackedProductRow
     });
   }
   return rows;
+}
+
+/** 카테고리 화면의 '가격을 기록 중인 상품'. 정적 사본만 읽으므로 DB 요청이 없다. 지금 평소보다 싼 순서. */
+export async function getCategoryProducts(category: string, limit = 24): Promise<TrackedProductRow[]> {
+  const rows = (await snapshotRows(120, "", category)).filter((row) => isFreshPriceObservation(row.lastCheckedAt));
+  return rows.sort((a, b) => b.rate - a.rate || b.trackedDays - a.trackedDays).slice(0, limit);
 }
 
 /**

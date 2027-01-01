@@ -3,12 +3,14 @@ import { withOg } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getDeals, getLastPriceUpdate, SortKey, PriceStatusKey, PRICE_STATUS } from "@/lib/deals";
+import { getCuratedDeals, getDeals, getLastPriceUpdate, SortKey, PriceStatusKey, PRICE_STATUS } from "@/lib/deals";
 import { hotDealScore, isVerifiedBestDeal, limitHealthDeals } from "@/lib/dropMetrics";
 import { categoryHref, PAGE_SIZE } from "@/lib/nav";
 import { CATEGORIES } from "@/lib/types";
 import { SITE_URL } from "@/lib/site";
 import DealGrid from "@/components/DealGrid";
+import ProductSearchResults from "@/components/ProductSearchResults";
+import { getCategoryProducts } from "@/lib/products";
 import SortDropdown from "@/components/SortDropdown";
 import Pagination from "@/components/Pagination";
 import TopDrops from "@/components/TopDrops";
@@ -72,10 +74,18 @@ export default async function CategoryPage({
 
   const basePath = `/category/${cat.slug}`;
 
-  const [fetched, lastUpdate] = await Promise.all([
+  const [dropDeals, curated, lastUpdate, tracked] = await Promise.all([
     getDeals({ category: cat.slug, sort, priceStatus: ps, scope }),
+    // 판매처 표시 할인은 카드에 기준을 적어 함께 보여 준다(가격 상태로 거를 때와 해외만 볼 때는 제외).
+    !ps && scope !== "overseas" ? getCuratedDeals(sort, cat.slug) : Promise.resolve([]),
     getLastPriceUpdate(),
+    !ps && page === 1 ? getCategoryProducts(cat.slug).catch(() => []) : Promise.resolve([]),
   ]);
+  const dropIds = new Set(dropDeals.map((deal) => deal.productId));
+  const fetched = [...dropDeals, ...curated.filter((deal) => !dropIds.has(deal.productId))];
+  const shownIds = new Set(fetched.map((deal) => deal.productId));
+  const trackedRows = tracked.filter((row) => !shownIds.has(row.id)
+    && (scope !== "domestic" || row.platform !== "aliexpress") && (scope !== "overseas" || row.platform === "aliexpress"));
 
   const totalPages = Math.max(1, Math.ceil(fetched.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -196,8 +206,8 @@ export default async function CategoryPage({
       </div>
 
       {deals.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-gray-300 bg-white p-12 text-center text-gray-600">
-          아직 이 카테고리에 감지된 특가가 없습니다.
+        <div className="rounded-xl border border-dashed border-gray-300 bg-white p-6 text-center text-gray-700">
+          지금 이 카테고리에는 할인으로 확인된 상품이 없습니다.{trackedRows.length > 0 && " 아래에서 가격을 기록 중인 상품을 볼 수 있습니다."}
         </div>
       ) : (
         <>
@@ -209,6 +219,14 @@ export default async function CategoryPage({
             hrefFn={paginationHref}
           />
         </>
+      )}
+
+      {trackedRows.length > 0 && (
+        <section aria-labelledby="tracked-heading" className="mt-8">
+          <h2 id="tracked-heading" className="text-lg font-extrabold text-gray-950">가격을 기록 중인 {cat.name} 상품</h2>
+          <p className="mb-3 mt-1 text-sm leading-6 text-gray-700">평소보다 낮은 상품부터 보여 줍니다. 상품을 누르면 가격 그래프와 지난 최저가를 볼 수 있습니다.</p>
+          <ProductSearchResults rows={trackedRows} query="" catalog />
+        </section>
       )}
     </div>
   );

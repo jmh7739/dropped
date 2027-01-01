@@ -331,7 +331,7 @@ export default async function Home({
 
       {isDefaultHome && (
         <header className="mb-5">
-          <h1 className="text-2xl font-black leading-tight text-gray-950 sm:text-3xl">
+          <h1 className="break-keep text-2xl font-black leading-tight text-gray-950 sm:text-3xl">
             진짜 가격이 떨어진 상품을 찾습니다
           </h1>
           <p className="mt-2 text-sm leading-6 text-gray-600">
