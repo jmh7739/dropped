@@ -1,6 +1,6 @@
 import { supabase } from "./supabase";
 import { PricePoint } from "./types";
-import { priceStats, buyVerdict, isFreshPriceObservation, stalePriceVerdict, VerdictTier } from "./priceReport";
+import { averageDiscount, priceStats, buyVerdict, isFreshPriceObservation, stalePriceVerdict, VerdictTier } from "./priceReport";
 import { readPriceHistory } from "./priceHistory";
 import { getSnapshotIndex, getSnapshotProduct, toPricePoints } from "./priceSnapshot";
 import { cache } from "react";
@@ -184,11 +184,12 @@ async function snapshotRows(limit: number, term = "", category = ""): Promise<Tr
   const rows: TrackedProductRow[] = [];
   for (const p of await Promise.all(ids.map(getSnapshotProduct))) {
     if (!p) continue;
-    const history = toPricePoints(p.history).filter((pt) => Date.parse(pt.collectedAt) >= Date.now() - 90 * 86400_000);
+    // 상세 화면과 같은 전체 기록을 써야 추적 기간과 최저가가 두 화면에서 같다.
+    const history = toPricePoints(p.history);
     const last = history[history.length - 1];
     const stats = last ? priceStats(history, last.price) : null;
     if (!stats) continue;
-    const rate = stats.avg30 && stats.avg30 > last.price ? Math.round(((stats.avg30 - last.price) / stats.avg30) * 100) : 0;
+    const rate = averageDiscount(stats);
     const v = isFreshPriceObservation(last.collectedAt) ? buyVerdict(rate, stats.isLowest, stats.lowestLabel, stats.enoughData) : stalePriceVerdict();
     rows.push({
       id: p.id, title: p.title, imageUrl: normalizeProductImage(p.imageUrl), mallName: canonicalMallName(p.mallName, p.platform),
@@ -282,9 +283,7 @@ export const getRecentlyTrackedProducts = cache(async function getRecentlyTracke
     const imageQuality = productImageQuality(imageUrl);
     const verifiedFeed = p.platform === 'cps' && /^(?:lp|pp)_[a-z0-9_:-]+$/i.test(p.external_product_id ?? '');
     const fingerprint = `${p.title.replace(/[^0-9a-z가-힣]/gi, "").toLowerCase()}|${(mallName ?? p.platform).toLowerCase()}`;
-    const rate = stats.avg30 && stats.avg30 > current
-      ? Math.round(((stats.avg30 - current) / stats.avg30) * 100)
-      : 0;
+    const rate = averageDiscount(stats);
     const checkedAt = history[history.length - 1].collectedAt;
     const v = isFreshPriceObservation(checkedAt)
       ? buyVerdict(rate, stats.isLowest, stats.lowestLabel, stats.enoughData)
@@ -359,10 +358,7 @@ export async function searchProducts(
     const current = history[history.length - 1].price;
     const stats = priceStats(history, current);
     if (!stats) continue;
-    const rate =
-      stats.avg30 && stats.avg30 > current
-        ? Math.round(((stats.avg30 - current) / stats.avg30) * 100)
-        : 0;
+    const rate = averageDiscount(stats);
     const checkedAt = history[history.length - 1].collectedAt;
     const v = isFreshPriceObservation(checkedAt)
       ? buyVerdict(rate, stats.isLowest, stats.lowestLabel, stats.enoughData)

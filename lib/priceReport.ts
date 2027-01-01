@@ -1,4 +1,4 @@
-import { PricePoint } from "./types";
+import type { PricePoint } from "./types";
 
 /**
  * 가격 리포트 — 자동 관측 가격의 위치를 설명하기 위한 통계 + 하락폭 판정.
@@ -87,6 +87,16 @@ export function priceStats(
     lowestLabel: trackedDays >= 90 ? "90일 최저가" : `추적 ${trackedDays}일 최저가`,
     enoughData: daily.length >= 14 && trackedDays >= 14,
   };
+}
+
+/**
+ * 평균 대비 하락률(%). 최근 30일 평균보다 싸도 90일 평균 이상이면 0으로 본다:
+ * 잠깐 올랐다 내린 가격을 '하락폭 큼'이라고 부르지 않기 위해서다.
+ */
+export function averageDiscount(stats: Pick<PriceStats, "current" | "avg30" | "avg90">): number {
+  const { current, avg30, avg90 } = stats;
+  if (!avg30 || avg30 <= current || (avg90 != null && current >= avg90)) return 0;
+  return Math.round(((avg30 - current) / avg30) * 100);
 }
 
 export function isPricePageIndexable(enoughData: boolean, observedAt: string | null, now = Date.now()): boolean {

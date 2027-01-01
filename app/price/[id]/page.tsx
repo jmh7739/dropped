@@ -7,7 +7,7 @@ import { getRelatedDeals } from "@/lib/deals";
 import { formatWon, observedAtLabel } from "@/lib/format";
 import TimeAgo from "@/components/TimeAgo";
 import StalePriceNotice from "@/components/StalePriceNotice";
-import { priceStats, buyVerdict, isFreshPriceObservation, stalePriceVerdict, dailyPricePoints, isPricePageIndexable } from "@/lib/priceReport";
+import { averageDiscount, priceStats, buyVerdict, isFreshPriceObservation, stalePriceVerdict, dailyPricePoints, isPricePageIndexable } from "@/lib/priceReport";
 import { PLATFORM_LABEL, Platform } from "@/lib/types";
 import { dropScore } from "@/lib/dropMetrics";
 import PriceChart from "@/components/PriceChart";
@@ -91,10 +91,7 @@ export default async function ProductPricePage({
 
   const currentPrice = r.currentPrice;
   const stats = currentPrice == null ? null : priceStats(r.history, currentPrice);
-  const realRate =
-    stats && currentPrice != null && stats.avg30 && stats.avg30 > currentPrice
-      ? Math.round(((stats.avg30 - currentPrice) / stats.avg30) * 100)
-      : 0;
+  const realRate = stats ? averageDiscount(stats) : 0;
   const freshObservation = isFreshPriceObservation(r.lastCheckedAt);
   const verdict = stats
     ? freshObservation ? buyVerdict(realRate, stats.isLowest, stats.lowestLabel, stats.enoughData) : stalePriceVerdict()

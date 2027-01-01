@@ -150,6 +150,10 @@ export default function TravelView({
         <a href="https://tripmkt.kr" className="mt-2 inline-flex font-bold underline underline-offset-4">내 조건으로 여행지 추천받기 →</a>
       </aside>
 
+      <p className="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm leading-6 text-gray-700">
+        <strong>제휴 링크 안내</strong> 아래 예약처 링크에는 제휴 링크가 포함되어 있습니다. 링크를 통해 예약하면 Dropped가 일정액의 수수료를 받을 수 있으며, 내는 가격은 달라지지 않습니다.
+      </p>
+
       {tab === "flight" && (
         <FlightsView region={region} origin={origin} destination={destination} />
       )}

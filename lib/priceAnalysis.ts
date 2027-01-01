@@ -62,6 +62,8 @@ export function analyzePriceHistory(history: PricePoint[], stats: PriceStats, no
     whenToBuy.push(`마지막 확인가는 기록상 최저가 수준입니다. 판매 페이지의 현재 가격이 ${won(stats.current)} 이하인지, 옵션·배송비가 같은지 먼저 확인하세요.`);
   } else if (stats.current <= band.low) {
     whenToBuy.push(`마지막 확인가는 자주 보인 가격대의 아래쪽입니다. 최저가 ${won(min)}까지 기다릴지는 ${daysSinceLowest > 30 ? "최저가가 한 달 넘게 나오지 않았다는 점" : "최저가가 최근에도 나왔다는 점"}을 함께 고려하세요.`);
+  } else if (stats.percentile < 50) {
+    whenToBuy.push(`마지막 확인가는 기록 중 중간보다 낮은 편입니다. 더 싸게 사려면 ${won(band.low)} 이하를 기다려 볼 수 있으며, 이 가격대는 기록한 날의 약 4분의 1에서 관측됐습니다.`);
   } else {
     whenToBuy.push(`마지막 확인가는 기록 중 낮은 편이 아닙니다. 급하지 않다면 ${won(band.low)} 이하로 내려올 때를 기다리는 편이 기록상 유리합니다. 이 가격대는 기록한 날의 약 4분의 1에서 관측됐습니다.`);
   }

@@ -71,8 +71,12 @@ export function purchaseSummary(input: PurchaseSummaryInput): PurchaseSummary {
     headline = "마지막 확인이 48시간을 넘어 지금 가격으로 판단할 수 없습니다. 판매 페이지에서 현재가를 다시 확인하세요.";
   } else if (!stats.enoughData) {
     headline = "가격 기록이 충분히 쌓이지 않았습니다. 급하지 않다면 기록이 더 쌓인 뒤 비교하는 편이 안전합니다.";
+  } else if (stats.max90 != null && stats.max90 - current <= stats.max90 * 0.03 && current <= lowest * 1.03) {
+    headline = "최근 90일 동안 가격이 거의 움직이지 않았습니다. 지금 사도 기다려도 차이가 크지 않으니 필요할 때 사면 됩니다.";
   } else if (current <= lowest) {
     headline = "추적 기간 중 가장 낮은 가격과 같은 수준입니다. 필요한 상품이라면 아래 조건을 확인한 뒤 구매를 고려할 만한 시점입니다.";
+  } else if (diffRate >= 5 && stats.avg90 != null && current >= stats.avg90) {
+    headline = `최근 30일 평균보다는 낮지만 90일 평균 ${won(stats.avg90)}보다 비싸거나 같습니다. 급하지 않다면 기다리는 편이 낫습니다.`;
   } else if (diffRate >= 5) {
     headline = `평소보다 ${diffRate}% 낮은 편이지만 최저가는 아닙니다. 최저가와의 차이(${won(current - lowest)})를 감수할지 판단해 보세요.`;
   } else {
