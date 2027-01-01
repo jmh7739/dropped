@@ -127,6 +127,8 @@ fs.copyFileSync("scripts/static-edge/edge.mjs", "dist/server/edge.mjs");
 fs.writeFileSync("dist/server/edge-wrangler.json", JSON.stringify({
   ...config,
   main: "edge.mjs",
+  // edge.mjs puts this in its cache addresses so cached pages never outlive their build.
+  vars: { ...config.vars, BUILD_ID: Date.now().toString(36) },
   assets: { binding: "ASSETS", ...config.assets, html_handling: "none", run_worker_first: ["/*", "!/_next/*", "!/snapshot/*"] },
 }, null, 1));
 

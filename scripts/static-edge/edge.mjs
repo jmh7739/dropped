@@ -35,13 +35,31 @@ function staticResponse(stored, refreshing = false) {
   return new Response(stored.body, { status: 200, headers });
 }
 
+// A cached page names the script and style files of the build that rendered it, and a
+// deploy removes the previous build's files. The build id in the cache address keeps
+// a page from outliving its files and showing up without styles.
+function cacheKey(request, env) {
+  const url = new URL(request.url);
+  url.searchParams.set("__build", env.BUILD_ID || "dev");
+  return new Request(url.toString());
+}
+
+// Cloudflare's stored copy may live for hours; the visitor's browser keeps it only briefly.
+async function readCached(key) {
+  const cached = await caches.default.match(key);
+  if (!cached) return null;
+  const headers = new Headers(cached.headers);
+  headers.set("Cache-Control", "public, max-age=300");
+  return new Response(cached.body, { status: cached.status, headers });
+}
+
 async function refreshLive(request, env, ctx) {
   const fresh = await app.fetch(request, env, ctx);
   if (!fresh.ok || !fresh.headers.get("content-type")?.includes("text/html") || fresh.headers.has("set-cookie")) return;
   const headers = new Headers(fresh.headers);
   headers.set("Cache-Control", `public, max-age=${LIVE_CACHE_SECONDS}`);
   headers.set("X-Dropped-Live", "1");
-  await caches.default.put(request, new Response(fresh.body, { status: fresh.status, headers }));
+  await caches.default.put(cacheKey(request, env), new Response(fresh.body, { status: fresh.status, headers }));
 }
 
 // A known product whose price record cannot be read right now answers 503 with
@@ -91,7 +109,7 @@ async function renderUnstored(request, env, ctx, path, url) {
   }
   const cacheable = request.method === "GET" && !request.headers.has("RSC") && !url.searchParams.has("_rsc");
   if (cacheable) {
-    const cached = await caches.default.match(request);
+    const cached = await readCached(cacheKey(request, env));
     if (cached) return cached;
   }
   const response = await priceStatus(path, await app.fetch(request, env, ctx));
@@ -101,8 +119,10 @@ async function renderUnstored(request, env, ctx, path, url) {
   headers.set("Cache-Control", `public, max-age=${UNSTORED_CACHE_SECONDS}`);
   headers.set("X-Dropped-Live", "1");
   const body = await response.arrayBuffer();
-  ctx.waitUntil(caches.default.put(request, new Response(body, { status: 200, headers })).catch(() => {}));
-  return new Response(body, { status: 200, headers });
+  ctx.waitUntil(caches.default.put(cacheKey(request, env), new Response(body, { status: 200, headers })).catch(() => {}));
+  const visitorHeaders = new Headers(headers);
+  visitorHeaders.set("Cache-Control", "public, max-age=300");
+  return new Response(body, { status: 200, headers: visitorHeaders });
 }
 
 async function serve(request, env, ctx, url) {
@@ -126,7 +146,7 @@ async function serve(request, env, ctx, url) {
   // dated stored copy visible instead of presenting a failed fetch as current.
   if (request.method === "GET" && LIVE_CONTENT.test(path) && stored.ok &&
       !request.headers.has("RSC") && !url.searchParams.has("_rsc")) {
-    const cached = await caches.default.match(request);
+    const cached = await readCached(cacheKey(request, env));
     if (cached) return cached;
     ctx.waitUntil(refreshLive(request, env, ctx).catch((error) => console.error("live page refresh failed", path, error)));
     return staticResponse(stored, true);

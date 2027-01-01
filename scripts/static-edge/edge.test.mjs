@@ -86,7 +86,7 @@ test('a page without a stored copy renders live once and is then served from the
   const request = new Request('https://dropped.kr/?q=%EC%83%9D%EC%88%98');
   const first = await f.edge.fetch(request, f.env, f.ctx);
   assert.equal(first.status, 200);
-  assert.match(first.headers.get('Cache-Control'), /max-age=21600/);
+  assert.match(first.headers.get('Cache-Control'), /max-age=300/);
   await Promise.all(f.jobs);
   const second = await f.edge.fetch(request, f.env, f.ctx);
   assert.match(await second.text(), /fresh price/);
@@ -133,4 +133,20 @@ test('tracking tags are ignored when looking for the stored page', async () => {
   assert.equal(response.headers.get('X-Dropped-Static'), '1');
   assert.match(await response.text(), /stored home/);
   assert.equal(f.renders, 0);
+});
+
+test('a page cached by one build is not reused after the next deploy', async () => {
+  for (const url of ['https://dropped.kr/store-deals', 'https://dropped.kr/?q=water']) {
+    const f = fixture();
+    if (url.includes('?q=')) f.env.ASSETS.fetch = async () => new Response('missing', { status: 404 });
+    f.env.BUILD_ID = 'one';
+    await f.edge.fetch(new Request(url), f.env, f.ctx);
+    await Promise.all(f.jobs);
+    await f.edge.fetch(new Request(url), f.env, f.ctx);
+    assert.equal(f.renders, 1, url);
+    f.env.BUILD_ID = 'two';
+    await f.edge.fetch(new Request(url), f.env, f.ctx);
+    await Promise.all(f.jobs);
+    assert.equal(f.renders, 2, url);
+  }
 });
