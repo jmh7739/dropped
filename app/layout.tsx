@@ -9,7 +9,7 @@ import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "떨어졌다 — 가격 이력으로 확인하는 특가·핫딜",
+    default: "떨어졌다 — 가격 변동 기록으로 확인하는 특가·핫딜",
     template: "%s | 떨어졌다",
   },
   description:
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     "항공권 최저가", "가격 그래프", "가격 이력", "DROP SCORE", "핫딜 모음",
   ],
   openGraph: {
-    title: "떨어졌다 — 가격 이력으로 확인하는 특가·핫딜",
+    title: "떨어졌다 — 가격 변동 기록으로 확인하는 특가·핫딜",
     description:
       "쇼핑 상품의 가격 이력과 추적 기간을 확인하고, 항공권 조회 정보도 살펴보세요.",
     type: "website",
