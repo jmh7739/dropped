@@ -255,7 +255,7 @@ export default async function ProductPricePage({
               <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
                 <span className="text-3xl font-extrabold text-brand">{formatWon(currentPrice)}</span>
                 {observed && <span className="text-sm font-semibold text-gray-600">{observed}</span>}
-                {r.snapshotAt && <span className="block text-sm text-gray-600">기준 시각 {formatSnapshotTime(r.snapshotAt)} · 가격 데이터 갱신이 잠시 지연되어 저장된 기록으로 보여 드립니다.</span>}
+                {r.snapshotAt && <span className="block text-sm text-gray-600">기준 시각 {formatSnapshotTime(r.snapshotAt)}에 확인한 가격 기록입니다.</span>}
               </div>
             )}
             {currentPrice != null && (

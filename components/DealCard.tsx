@@ -82,10 +82,10 @@ export default function DealCard({
           : "border-amber-300 bg-amber-50 text-amber-900"
     }`}>
       {!isCurated && scoreReady
-        ? "✓ 자동 수집 이력 충분"
+        ? "✓ 가격 기록 충분"
         : isCurated
           ? "판매처 정가 기준"
-          : "신규 수집·이력 축적 중"}
+          : "기록 쌓는 중"}
     </span>
   );
 
@@ -158,7 +158,7 @@ export default function DealCard({
                 <span className="text-gray-500">
                   {deal.isLowestEver ? lowestPeriodLabel(trackedDays) : averagePeriodLabel(trackedDays)}
                 </span>
-                <span className="font-extrabold text-gray-700">DROP {score.score}</span>
+                <span className="font-extrabold text-gray-700">가격 점수 {score.score}점</span>
                 <span className="text-gray-500">
                   {scoreIcon} {score.label}
                 </span>
@@ -261,7 +261,7 @@ export default function DealCard({
             {!isCurated && scoreReady && score.score !== null && verdict && (
               <div className="mt-1.5 flex items-center gap-1 text-[12px]">
                 <span className="rounded bg-gray-900 px-1.5 py-0.5 font-extrabold text-white">
-                  DROP {score.score}
+                  가격 점수 {score.score}점
                 </span>
                 <span className="font-bold text-gray-600">
                   {scoreIcon} {score.label}

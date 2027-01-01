@@ -490,7 +490,7 @@ export default async function Home({
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h1 className="flex items-baseline text-xl font-extrabold text-gray-900">
-              <span>{q ? `"${q}" 검색 결과` : activeCat ? `${activeCat.name} 핫딜` : verifiedOnly ? "🔥 가격 이력 기준 충족" : "핫딜"}</span>
+              <span>{q ? `"${q}" 검색 결과` : activeCat ? `${activeCat.name} 핫딜` : ps === "lowest" ? "추적 기간 최저가" : ps === "plunge" ? "가격이 크게 내린 상품" : verifiedOnly ? "🔥 가격 이력 기준 충족" : "핫딜"}</span>
               <span className="ml-2 text-sm font-normal text-gray-600">{listCount + (q ? trackedMatches.length : 0)}개</span>
             </h1>
           </div>
