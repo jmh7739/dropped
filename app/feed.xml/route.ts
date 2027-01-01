@@ -13,7 +13,13 @@ function esc(s: string): string {
 }
 
 export async function GET() {
-  const deals = (await getDeals({ sort: "recent" }))
+  // A database outage must not break feed readers: answer with a valid, empty feed and retry soon.
+  let available = true;
+  const deals = (await getDeals({ sort: "recent" }).catch((error) => {
+    console.error("feed listing unavailable", error);
+    available = false;
+    return [];
+  }))
     .filter((d) => d.status !== "ended")
     .slice(0, 40);
 
@@ -45,7 +51,7 @@ export async function GET() {
   return new Response(xml, {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      "Cache-Control": "public, s-maxage=600, stale-while-revalidate=1200",
+      "Cache-Control": available ? "public, s-maxage=600, stale-while-revalidate=1200" : "public, s-maxage=60",
     },
   });
 }

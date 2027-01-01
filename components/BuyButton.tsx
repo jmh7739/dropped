@@ -48,7 +48,7 @@ export default function BuyButton({
       }
     >
       {children}
-      <span className={compact ? "mt-0.5 block text-[12px] font-semibold opacity-90" : "ml-1.5 text-sm font-semibold opacity-90"}>
+      <span className={compact ? "mt-0.5 block text-[12px] font-semibold" : "ml-1.5 text-sm font-semibold"}>
         {compact ? "제휴 링크" : "(제휴 링크)"}
       </span>
     </a>
