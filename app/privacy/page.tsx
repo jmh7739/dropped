@@ -33,7 +33,7 @@ export default function PrivacyPage() {
       </ul>
 
       <h2 className={h2}>2. 처리 항목과 수집 방법</h2>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="개인정보 처리 항목 표 1">
         <table className="w-full border-collapse text-sm leading-6">
           <thead><tr className="bg-gray-50"><th className={cell}>구분</th><th className={cell}>항목</th><th className={cell}>수집 방법</th></tr></thead>
           <tbody>
@@ -59,7 +59,7 @@ export default function PrivacyPage() {
       <p>사이트는 이용자의 개인정보를 제3자에게 제공하지 않습니다. 법령에 따라 수사기관 등이 적법한 절차로 요구하는 경우는 예외입니다. 구매·예약 버튼으로 이동한 외부 판매처(쿠팡, 알리익스프레스, 링크프라이스 제휴 쇼핑몰, 여행 예약처 등)에서의 정보 처리는 각 사이트의 처리방침을 따릅니다.</p>
 
       <h2 className={h2}>5. 처리위탁</h2>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="개인정보 처리 항목 표 2">
         <table className="w-full border-collapse text-sm leading-6">
           <thead><tr className="bg-gray-50"><th className={cell}>수탁자</th><th className={cell}>위탁 업무</th></tr></thead>
           <tbody>
@@ -72,7 +72,7 @@ export default function PrivacyPage() {
 
       <h2 className={h2}>6. 개인정보의 국외 이전</h2>
       <p>위 서비스는 국외 사업자가 운영하므로 아래와 같이 개인정보가 국외로 이전됩니다. 이전을 원하지 않으면 브라우저에서 쿠키를 차단하거나 사이트 이용을 중단할 수 있으며, 이 경우 방문 통계·맞춤 광고에서 제외됩니다(사이트 열람 자체는 접속기록 처리가 필요합니다).</p>
-      <div className="mt-3 overflow-x-auto">
+      <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="개인정보 처리 항목 표 3">
         <table className="w-full border-collapse text-sm leading-6">
           <thead><tr className="bg-gray-50"><th className={cell}>이전받는 자(국가)</th><th className={cell}>항목</th><th className={cell}>일시·방법</th><th className={cell}>목적</th><th className={cell}>보유·이용 기간</th></tr></thead>
           <tbody>

@@ -51,3 +51,21 @@ body {
     min-height: 44px;
   }
 }
+
+/* Touch use: 16px fields stop iOS from zooming in on focus, and small text links get a taller target. */
+@media (max-width: 768px) {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  footer a:not([class*='flex']):not([class*='block']):not([class*='grid']),
+  main nav a:not([class*='flex']):not([class*='block']):not([class*='grid']) {
+    display: inline-flex;
+    align-items: center;
+  }
+  footer a,
+  main nav a {
+    min-height: 40px;
+  }
+}

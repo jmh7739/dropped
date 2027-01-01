@@ -13,7 +13,7 @@ export const metadata: Metadata = withOg({
 
 export default function UnitPricePage() {
   return <div className="mx-auto max-w-3xl space-y-7 px-4 py-8 text-gray-800"><BreadcrumbLd items={[{ label: "단위가격 계산기", href: "/unit-price" }]} />
-    <nav className="text-sm"><Link href="/" className="text-brand underline">가격 추적 상품</Link> / 단위가격 비교</nav>
+    <nav aria-label="현재 위치" className="text-sm"><Link href="/" className="text-brand underline">가격 추적 상품</Link> / 단위가격 비교</nav>
     <header>
       <h1 className="text-3xl font-extrabold text-gray-950">묶음상품, 100g·1개당 가격으로 비교하세요</h1>
       <p className="mt-3 leading-7">표시 가격이 낮아도 중량·개수와 배송비가 다르면 실제로 더 비쌀 수 있습니다. 두 상품의 결제 조건을 같은 단위로 바꿔 비교합니다.</p>
@@ -27,7 +27,7 @@ export default function UnitPricePage() {
         <li>중량은 중량끼리, 개수는 개수끼리 비교하세요. 품질·원산지·유통기한이 다르면 단위가격만으로 구매를 결정하지 마세요.</li>
       </ol>
     </section>
-    <nav className="flex flex-wrap gap-3 text-sm font-bold">
+    <nav aria-label="관련 안내" className="flex flex-wrap gap-3 text-sm font-bold">
       <Link href="/guides/food-unit-price" className="rounded-lg border px-4 py-3 text-brand">식품 묶음상품 비교 방법</Link>
       <Link href="/tracking" className="rounded-lg border px-4 py-3 text-brand">실제 가격 이력 상품 보기</Link>
     </nav>
