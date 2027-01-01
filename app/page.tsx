@@ -276,7 +276,7 @@ export default async function Home({
       trackedMatchFingerprints.add(fingerprint);
       return true;
     })
-    .slice(0, 8);
+    .slice(0, 24);
 
   const sortOptions = [
     { key: "popular", label: "관심순" },
@@ -491,7 +491,7 @@ export default async function Home({
           <div>
             <h1 className="flex items-baseline text-xl font-extrabold text-gray-900">
               <span>{q ? `"${q}" 검색 결과` : activeCat ? `${activeCat.name} 핫딜` : verifiedOnly ? "🔥 가격 이력 기준 충족" : "핫딜"}</span>
-              <span className="ml-2 text-sm font-normal text-gray-600">{listCount}개</span>
+              <span className="ml-2 text-sm font-normal text-gray-600">{listCount + (q ? trackedMatches.length : 0)}개</span>
             </h1>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -538,14 +538,11 @@ export default async function Home({
           )}
         </div>
 
-        {paginatedList.length === 0 ? (
+        {paginatedList.length === 0 && q && trackedMatches.length > 0 ? (
+          <p className="mb-4 rounded-lg bg-gray-50 p-3 text-sm leading-6 text-gray-700">지금 할인으로 확인된 상품은 없습니다. 가격을 기록 중인 상품 {trackedMatches.length}개를 보여 드립니다.</p>
+        ) : paginatedList.length === 0 ? (
           <div className="rounded-xl border border-dashed border-gray-300 bg-white p-12 text-center text-gray-600">
-            <p>{q
-              ? trackedMatches.length > 0
-                ? "현재 조건에 맞는 특가가 없습니다."
-                : "검색 결과가 없습니다."
-              : "아직 이 조건에 맞는 핫딜이 없습니다."}</p>
-            {q && trackedMatches.length > 0 && <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-gray-600">지금 확인된 특가는 없지만, 아래에서 가격 이력을 수집 중인 관련 상품 {trackedMatches.length}개를 비교할 수 있습니다.</p>}
+            <p>{q ? "검색 결과가 없습니다." : "아직 이 조건에 맞는 핫딜이 없습니다."}</p>
             <Link href="/" className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-gray-900 px-4 text-sm font-bold text-white">필터 초기화</Link>
           </div>
         ) : (

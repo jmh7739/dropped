@@ -32,9 +32,9 @@ export default function ProductSearchResults({
     <section className="mb-8">
       {!catalog && <div className="mb-3">
         <h2 className="text-lg font-extrabold text-gray-900">
-          현재 특가와 별개로 추적 중인 “{query}” 상품 {uniqueRows.length}개
+          가격을 기록 중인 “{query}” 상품 {uniqueRows.length}개
         </h2>
-        <p className="mt-0.5 text-sm leading-5 text-gray-500">위 검색 결과는 지금 판매 중인 특가만 집계합니다. 이 목록은 특가 여부와 관계없이 가격 이력을 가진 상품이며, 같은 제목·판매처·가격의 중복은 합쳤습니다.</p>
+        <p className="mt-0.5 text-sm leading-5 text-gray-500">할인 여부와 관계없이 보여 줍니다. 상품을 누르면 가격 그래프와 지난 최저가를 볼 수 있습니다.</p>
       </div>}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -66,17 +66,13 @@ export default function ProductSearchResults({
                 {r.title}
               </h3>
               <div className="mt-auto space-y-1 border-t border-gray-100 pt-2 text-sm">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-gray-500">마지막 확인가</span>
-                  <span className="text-base font-extrabold text-brand">{formatWon(r.currentPrice)}</span>
-                </div>
-                <div className="text-right text-[12px] font-semibold text-gray-500" suppressHydrationWarning>확인 {timeAgo(r.lastCheckedAt)}</div>
-                {r.unitPrice && <div className="text-right text-[12px] font-semibold text-gray-500">{r.unitPrice}</div>}
-                {r.averagePrice != null && <div className="flex justify-between gap-2 text-gray-500"><span>{r.averageLabel}</span><strong className="text-gray-700">{formatWon(r.averagePrice)}</strong></div>}
-                <div className="flex justify-between gap-2 text-gray-500"><span>{r.lowestLabel}</span><strong className="text-gray-700">{formatWon(r.lowestPrice)}</strong></div>
-                <div className="flex justify-between gap-2 pt-1 font-bold">
+                <div className="whitespace-nowrap text-lg font-extrabold text-brand">{formatWon(r.currentPrice)}</div>
+                <div className="text-sm text-gray-600" suppressHydrationWarning>{timeAgo(r.lastCheckedAt)} 확인{r.unitPrice && ` · ${r.unitPrice}`}</div>
+                {r.averagePrice != null && <div className="flex flex-wrap justify-between gap-x-2 text-gray-600"><span>{r.averageLabel}</span><strong className="whitespace-nowrap text-gray-800">{formatWon(r.averagePrice)}</strong></div>}
+                <div className="flex flex-wrap justify-between gap-x-2 text-gray-600"><span>{r.lowestLabel}</span><strong className="whitespace-nowrap text-gray-800">{formatWon(r.lowestPrice)}</strong></div>
+                <div className="flex flex-wrap justify-between gap-x-2 pt-1 font-bold">
                   <span className={r.rate > 0 ? "text-blue-600" : "text-gray-500"}>{r.averagePrice && r.averagePrice > 0 ? `평균 대비 ${Math.abs((r.currentPrice - r.averagePrice) / r.averagePrice * 100).toFixed(1)}% ${r.currentPrice < r.averagePrice ? '낮음' : r.currentPrice > r.averagePrice ? '높음' : '차이'}` : '평균 비교 기록 부족'}</span>
-                  <span className="text-gray-600 group-hover:text-brand">가격 그래프 →</span>
+                  <span className="whitespace-nowrap text-gray-700 group-hover:text-brand">가격 그래프 →</span>
                 </div>
               </div>
             </div>
