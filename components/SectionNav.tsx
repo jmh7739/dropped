@@ -5,8 +5,9 @@ import { usePathname, useSearchParams } from "next/navigation";
 
 const SECTIONS = [
   { href: "/", label: "핫딜", key: "hotdeal" },
-  { href: "/store-deals", label: "마트·편의점", key: "retail" },
+  { href: "/market-prices", label: "장바구니 물가", key: "grocery" },
   { href: "/tracking", label: "전체상품", key: "tracking" },
+  { href: "/store-deals", label: "마트·편의점", key: "retail" },
   { href: "/?category=flight", label: "여행딜", key: "travel" },
 ] as const;
 
@@ -15,6 +16,8 @@ export default function SectionNav() {
   const searchParams = useSearchParams();
   const active = pathname === "/" && searchParams.get("category") === "flight"
     ? "travel"
+    : pathname === '/market-prices'
+      ? 'grocery'
     : pathname.startsWith('/store-deals')
       ? 'retail'
     : pathname === "/tracking"
@@ -36,7 +39,7 @@ export default function SectionNav() {
               : "border border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50"
           }`}
         >
-          <span aria-hidden="true">{section.key === "hotdeal" ? "🔥 " : section.key === 'retail' ? '🛒 ' : section.key === "tracking" ? "📊 " : "✈️ "}</span>{section.label}
+          <span aria-hidden="true">{section.key === "hotdeal" ? "🔥 " : section.key === 'grocery' ? '🧺 ' : section.key === 'retail' ? '🛒 ' : section.key === "tracking" ? "📊 " : "✈️ "}</span>{section.label}
         </Link>
       ))}
     </nav>

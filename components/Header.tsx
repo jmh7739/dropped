@@ -7,7 +7,6 @@ import { getRealtimeTrends } from "@/lib/trends";
 const DETAIL_NAV = [
   { href: "/price-drop", icon: "🔥", label: "가격급락" },
   { href: "/lowest-price", icon: "🏆", label: "추적 최저가" },
-  { href: "/market-prices", icon: "🌾", label: "농산물 기준가격" },
 ];
 
 export default async function Header() {
@@ -31,8 +30,9 @@ export default async function Header() {
           <Suspense fallback={
             <nav className="flex shrink-0 items-center gap-1.5 whitespace-nowrap" aria-label="주요 섹션">
               <Link href="/" className="inline-flex min-h-11 items-center rounded-full bg-brand px-4 py-1.5 text-sm font-extrabold text-white shadow-sm"><span aria-hidden="true">🔥 </span>핫딜</Link>
-              <Link href="/store-deals" className="inline-flex min-h-11 items-center rounded-full border border-gray-200 bg-white px-4 py-1.5 text-sm font-extrabold text-gray-700"><span aria-hidden="true">🛒 </span>마트·편의점</Link>
+              <Link href="/market-prices" className="inline-flex min-h-11 items-center rounded-full border border-gray-200 bg-white px-4 py-1.5 text-sm font-extrabold text-gray-700"><span aria-hidden="true">🧺 </span>장바구니 물가</Link>
               <Link href="/tracking" className="inline-flex min-h-11 items-center rounded-full border border-gray-200 bg-white px-4 py-1.5 text-sm font-extrabold text-gray-700"><span aria-hidden="true">🛍️ </span>전체상품</Link>
+              <Link href="/store-deals" className="inline-flex min-h-11 items-center rounded-full border border-gray-200 bg-white px-4 py-1.5 text-sm font-extrabold text-gray-700"><span aria-hidden="true">🛒 </span>마트·편의점</Link>
               <Link href="/?category=flight" className="inline-flex min-h-11 items-center rounded-full border border-gray-200 bg-white px-4 py-1.5 text-sm font-extrabold text-gray-700"><span aria-hidden="true">✈️ </span>여행딜</Link>
             </nav>
           }>

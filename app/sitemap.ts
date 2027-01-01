@@ -1,3 +1,4 @@
+import { BASKET_IDS } from "@/lib/basketPrices";
 import { loadSaleDeals } from "@/lib/seasonal-sale";
 import { getSnapshotIndex } from "@/lib/priceSnapshot";
 import type { MetadataRoute } from "next";
@@ -47,6 +48,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/privacy`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${SITE_URL}/terms`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${SITE_URL}/guides`, changeFrequency: "weekly", priority: 0.95 },
+    { url: `${SITE_URL}/market-prices`, changeFrequency: "daily", priority: 0.95 },
+    ...BASKET_IDS.map((id) => ({ url: `${SITE_URL}/market-prices/${id}`, changeFrequency: "daily" as const, priority: 0.8 })),
     { url: `${SITE_URL}/unit-price`, changeFrequency: "monthly", priority: 0.85 },
     ...(saleIndexable ? [{ url: `${SITE_URL}/events/1111`, changeFrequency: "monthly" as const, priority: 0.3 }] : []),
     ...GUIDES.map((guide) => ({ url: `${SITE_URL}/guides/${guide.slug}`, changeFrequency: "monthly" as const, priority: 0.9 })),

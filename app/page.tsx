@@ -1,6 +1,7 @@
 import TimeAgo from "@/components/TimeAgo";
 import { withOg } from "@/lib/seo";
 import RetailHighlights from '@/components/RetailHighlights';
+import GroceryHighlights from '@/components/GroceryHighlights';
 import { compareObservedAverage } from '@/lib/price-comparison';
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -335,7 +336,7 @@ export default async function Home({
             진짜 가격이 떨어진 상품을 찾습니다
           </h1>
           <p className="mt-2 text-sm leading-6 text-gray-600">
-            최근 관측 가격을 평소 가격·추적 최저가와 비교합니다. 마트·편의점 행사는 별도로 확인할 수 있어요.
+            최근 관측 가격을 평소 가격·추적 최저가와 비교합니다. 이번 주 장보기 물가도 함께 확인하세요.
           </p>
         </header>
       )}
@@ -354,7 +355,7 @@ export default async function Home({
       {isDefaultHome && <SearchUnavailable />}
       {isDefaultHome && <SavedPriceWatches />}
       {isDefaultHome && <div className="mb-6 empty:hidden"><NewSinceVisit storageKey="dropped:seen:v1" noun="가격 하락 상품" items={mainDeals.slice(0, 80).map((d) => ({ id: String(d.productId), label: d.title.length > 28 ? `${d.title.slice(0, 27)}…` : d.title, href: `/deal/${d.id}` }))} /></div>}
-      {isDefaultHome && <nav aria-label="어떤 가격을 찾으세요?" className="mb-6 grid gap-2 sm:grid-cols-3">{[['/store-deals','마트·편의점 행사','기간·회원·1+1 조건 확인'],['#observed-deals','가격 내려간 상품','관측 이력이 있는 상품 비교'],['/unit-price','묶음 가격 비교','100g·1개당 가격 계산']].map(([href,title,copy])=><Link key={href} href={href} className="flex min-h-20 flex-col justify-center rounded-xl border border-gray-200 bg-white px-4 py-3 hover:border-red-300"><strong className="text-sm text-gray-950">{title} →</strong><span className="mt-1 text-sm leading-6 text-gray-600">{copy}</span></Link>)}</nav>}{isDefaultHome && <RetailHighlights />}
+      {isDefaultHome && <nav aria-label="어떤 가격을 찾으세요?" className="mb-6 grid gap-2 sm:grid-cols-3">{[['/market-prices','장바구니 물가','배추·계란·고기 값, 마트와 시장 비교'],['#observed-deals','가격 내려간 상품','관측 이력이 있는 상품 비교'],['/unit-price','묶음 가격 비교','100g·1개당 가격 계산']].map(([href,title,copy])=><Link key={href} href={href} className="flex min-h-20 flex-col justify-center rounded-xl border border-gray-200 bg-white px-4 py-3 hover:border-red-300"><strong className="text-sm text-gray-950">{title} →</strong><span className="mt-1 text-sm leading-6 text-gray-600">{copy}</span></Link>)}</nav>}{isDefaultHome && <GroceryHighlights />}{isDefaultHome && <RetailHighlights />}
       {isDefaultHome && domesticSpotlight.length > 0 && (
         <section aria-labelledby="domestic-deals" className="mb-8">
           <h2 id="domestic-deals" className="text-lg font-extrabold text-gray-900">국내 쇼핑몰 가격 기록</h2>

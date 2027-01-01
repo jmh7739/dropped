@@ -1,40 +1,30 @@
 import BreadcrumbLd from "@/components/BreadcrumbLd";
 import { withOg } from "@/lib/seo";
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { publicMarketPrices, referenceId } from '@/lib/publicMarketPrices';
-import { marketPriceBasis } from '@/lib/marketPriceBasis';
+import GroceryPrices from '@/components/GroceryPrices';
+import { getBasket } from '@/lib/basketPrices';
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = withOg({
-  title: '농산물 공공 기준가격',
-  description: '공식 도매·소매 조사 가격을 판매상품 가격과 구분해 확인합니다.',
-  robots: { index: false, follow: true },
+  title: '오늘 장바구니 물가: 배추·계란·삼겹살 가격, 마트와 시장 비교',
+  description: '쌀, 배추, 사과, 계란, 삼겹살, 고등어 등 장보기 품목의 전국 평균 소매 가격을 지난주·지난달·작년과 비교하고, 대형마트와 전통시장 중 어디가 싼지 계산합니다.',
+  alternates: { canonical: '/market-prices' },
 });
 
-function cards(rows: Record<string, unknown>[]) {
-  return <div className="grid gap-3 sm:grid-cols-2">
-    {rows.map((row, index) => <article data-reference-id={referenceId(row)} key={`${referenceId(row)}-${index}`} className="rounded-xl border bg-white p-4">
-      <div className="flex items-center justify-between gap-3"><h2 className="font-bold">{String(row.item_nm)}</h2><span className="text-xs text-gray-500">{String(row.exmn_ymd).replace(/^(\d{4})(\d{2})(\d{2})$/, '$1.$2.$3')}</span></div>
-      <p className="mt-2 text-xl font-extrabold">{Number(row.exmn_dd_prc).toLocaleString('ko-KR')}원 <span className="text-sm font-normal text-gray-600">/ {marketPriceBasis(row)?.displayUnit ?? '조사 단위 확인 필요'}</span></p>
-      <p className="mt-1 text-sm text-gray-600">{[row.se_nm, row.mrkt_nm, row.vrty_nm, row.grd_nm].filter(Boolean).map(String).join(' · ')}</p>
-    </article>)}
-  </div>;
-}
-
 export default async function MarketPricesPage() {
-  const rows = await publicMarketPrices();
-  return <div className="mx-auto max-w-4xl space-y-5 py-6"><BreadcrumbLd items={[{ label: "농산물 기준가격", href: "/market-prices" }]} />
-    <Link href="/" className="text-sm font-semibold text-red-600">← 특가 목록</Link>
+  const basket = await getBasket();
+  const surveyed = basket?.items.map((item) => item.day).sort().at(-1);
+  return <div className="mx-auto max-w-4xl space-y-5 py-6"><BreadcrumbLd items={[{ label: "장바구니 물가", href: "/market-prices" }]} />
     <div>
-      <h1 className="text-3xl font-extrabold">농산물 공공 기준가격</h1>
-      <p className="mt-2 text-gray-600">한국농수산식품유통공사의 시장 조사값입니다. 쇼핑몰 판매가·배송비·쿠폰가와 직접 비교할 수 없으며 핫딜 판정에는 사용하지 않습니다.</p>
+      <h1 className="text-2xl font-extrabold sm:text-3xl">오늘 장바구니 물가</h1>
+      <p className="mt-2 leading-7 text-gray-700">{surveyed ? `${Number(surveyed.slice(4, 6))}월 ${Number(surveyed.slice(6))}일 전국 소매점 조사 가격입니다. ` : ''}무엇이 싸졌는지, 마트와 시장 중 어디가 싼지 보고 장 보세요.</p>
     </div>
-    {!rows ? <div className="rounded-xl border bg-gray-50 p-5">현재 확인 가능한 최신 조사 가격이 없습니다. 기존 상품 가격이력은 계속 확인할 수 있습니다.</div>
-      : <>
-        <p className="text-sm text-gray-500">최근 조사 자료 {rows.length}건 · 시장·품종·등급·단위별 별도 가격</p>
-        {cards(rows.slice(0, 40))}
-        {rows.length > 40 && <details className="rounded-xl border bg-gray-50 p-4"><summary className="cursor-pointer font-semibold">나머지 조사 가격 {rows.length - 40}건 보기</summary><div className="mt-4">{cards(rows.slice(40))}</div></details>}
-      </>}
-    <a href="https://www.data.go.kr/data/15156057/openapi.do" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-red-600 underline">공식 데이터 출처 확인</a>
+    {basket ? <GroceryPrices items={basket.items} /> : <p role="status" className="rounded-xl border bg-gray-50 p-5">최신 조사 가격을 아직 받지 못했습니다. 잠시 뒤 다시 확인해 주세요.</p>}
+    <section className="rounded-2xl bg-gray-50 p-4 text-sm leading-7 text-gray-700">
+      <h2 className="font-extrabold text-gray-900">가격은 이렇게 계산합니다</h2>
+      <p>한국농수산식품유통공사가 전국 소매점에서 조사한 가격의 평균입니다. 지난주·지난달·작년 비교는 두 날짜에 모두 조사된 곳만 골라 계산합니다. 축산물은 조사 자료에 지역만 있어 마트와 시장으로 나누지 않습니다. 주말과 공휴일에는 조사가 없어 직전 조사일 가격을 보여줍니다. 실제 매장 가격은 지역, 등급, 할인 행사에 따라 다릅니다.</p>
+      <a href="https://www.data.go.kr/data/15156057/openapi.do" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-red-700 underline">공식 자료 출처 ↗</a>
+    </section>
   </div>;
 }
