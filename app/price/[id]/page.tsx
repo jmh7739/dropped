@@ -182,6 +182,7 @@ export default async function ProductPricePage({
       <Breadcrumb
         items={[
           { label: "홈", href: "/" },
+          { label: "가격 기록 상품", href: "/price" },
           { label: r.categoryName, href: categoryHref },
           { label: productDisplayTitle(headingTitle, 40) },
         ]}
@@ -339,7 +340,7 @@ export default async function ProductPricePage({
         <section className="mt-8">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-bold">🧾 가격 리포트 — 지금 살까?</h2>
-            <Link href="/guides/true-lowest-price" className="text-sm font-medium text-brand hover:underline">최저가 읽는 법 →</Link>
+            <Link href="/guides/true-lowest-price" className="text-sm font-medium text-brand-dark hover:underline">최저가 읽는 법 →</Link>
           </div>
           <PriceReport
             stats={stats}

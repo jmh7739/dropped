@@ -69,6 +69,7 @@ export default async function TrackingPage() {
 
     <section aria-labelledby="catalog-heading">
       <h2 id="catalog-heading" className="text-lg font-extrabold text-gray-950">상품 검색</h2>
+      <p className="mt-1 text-sm"><Link href="/price" className="inline-flex min-h-11 items-center font-bold text-brand-dark underline">가격 그래프가 있는 상품을 분야별로 보기</Link></p>
       {rows.length ? <>
         <p className="mb-3 mt-1 text-sm leading-6 text-gray-700">현재 {malls.size}개 판매처의 중복 제거 상품 {rows.length}개를 검색할 수 있으며, 각 상품에서 현재 확인가와 가격 기록을 볼 수 있습니다.</p>
         <TrackedProductCatalog rows={rows} />

@@ -464,7 +464,7 @@ export default async function Home({
             </nav>
           )}
 
-          <p className="mt-5 text-sm leading-6 text-gray-700">가격 이력을 쌓는 상품과 판매처 표시 할인은 <Link href="/tracking" className="font-bold text-brand underline">전체 상품 둘러보기</Link>에서 확인할 수 있습니다. 이 상품들은 위 이력 기준 충족 목록에 포함하지 않습니다.</p>
+          <p className="mt-5 text-sm leading-6 text-gray-700">가격 이력을 쌓는 상품과 판매처 표시 할인은 <Link href="/tracking" className="font-bold text-brand underline">전체 상품 둘러보기</Link>에서, 가격 그래프가 있는 상품은 <Link href="/price" className="font-bold text-brand-dark underline">분야별 목록</Link>에서 확인할 수 있습니다. 이 상품들은 위 이력 기준 충족 목록에 포함하지 않습니다.</p>
 
         </section>
       )}
