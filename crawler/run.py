@@ -260,7 +260,9 @@ def main() -> None:
         # That is a known pause, not a crawler bug: warn and end cleanly so the hourly run
         # does not send a failure e-mail each hour. Any other failure still fails the run.
         if db.blocked():
-            print(f"::warning::DB 사용량 한도로 저장을 건너뜀 ({db.blocked()}), 한도 초기화 후 자동 재개")
+            print(f"::warning::DB 사용량 한도로 파일에 대신 저장함 ({db.blocked()}), 한도 초기화 후 DB로 자동 복귀")
+            import file_feed
+            file_feed.run(SOURCES)
             return
         raise
     finally:

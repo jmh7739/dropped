@@ -15,12 +15,17 @@ on:
       - '.github/workflows/crawl.yml'
       - 'crawler/config.py'
       - 'crawler/run.py'
+      - 'crawler/file_feed.py'
       - 'crawler/sources/**'
 
 # 이전 수집이 안 끝났는데 또 시작되는 중복 실행 방지
 concurrency:
   group: crawl
   cancel-in-progress: false
+
+# 릴리스 자산(live-prices) 교체에 필요
+permissions:
+  contents: write
 
 jobs:
   crawl:
@@ -61,6 +66,16 @@ jobs:
           TRAVELPAYOUTS_MARKER: ${{ secrets.TRAVELPAYOUTS_MARKER }}
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: python run.py
+
+      # DB가 막힌 실행에서만 생기는 파일. 커밋이 아니라 릴리스 자산을 바꿔 저장소가 커지지 않는다.
+      - name: Publish file feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f crawler/.state/publish-live-prices || exit 0
+          rm crawler/.state/publish-live-prices
+          gh release view live-prices >/dev/null 2>&1 || gh release create live-prices --title "Live price feed" --notes "Machine-written price observations used while the database is paused." --latest=false
+          gh release upload live-prices crawler/.state/live-prices.json --clobber
 
       - name: Save price memory
         if: always()
