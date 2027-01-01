@@ -13,6 +13,7 @@ on:
   push:
     paths:
       - marketbot-collectors/collect_public_data.py
+      - marketbot-collectors/collect_basket_prices.py
       - marketbot-collectors/collect_retail_promotions.py
       - marketbot-collectors/collect_more_retail.py
       - marketbot-collectors/retail_official_price_rules.json
@@ -77,6 +78,13 @@ jobs:
         env:
           PUBLIC_DATA_SERVICE_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: python marketbot-collectors/collect_public_data.py
+      - name: Collect everyday grocery prices
+        if: always()
+        env:
+          PUBLIC_DATA_SERVICE_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: |
+          python -m unittest discover -s marketbot-collectors -p test_basket_prices.py
+          python marketbot-collectors/collect_basket_prices.py
       - name: Publish verified snapshots
         if: always()
         run: |
@@ -86,6 +94,9 @@ jobs:
             exit 0
           fi
           cp marketbot-data/public-feed.json "$RUNNER_TEMP/collected-public-feed.json"
+          if test -f marketbot-data/basket-prices.json; then
+            cp marketbot-data/basket-prices.json "$RUNNER_TEMP/basket-prices.json"
+          fi
           for attempt in 1 2 3; do
             # Workflows share main. Start each attempt from the newest committed
             # snapshot and merge groups by checkedAt before pushing.
@@ -93,6 +104,11 @@ jobs:
             git reset --hard origin/main
             python marketbot-collectors/merge_public_feed.py \
               "$RUNNER_TEMP/collected-public-feed.json" marketbot-data/public-feed.json
+            # Only this job writes the basket file, and jobs never overlap.
+            if test -f "$RUNNER_TEMP/basket-prices.json"; then
+              cp "$RUNNER_TEMP/basket-prices.json" marketbot-data/basket-prices.json
+              git add marketbot-data/basket-prices.json
+            fi
             git add marketbot-data/public-feed.json
             if git diff --cached --quiet; then
               exit 0
