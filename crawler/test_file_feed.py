@@ -45,6 +45,21 @@ class FileFeedTest(unittest.TestCase):
         self.assertEqual(len(feed["products"]["77"]["history"]), len(before))
         self.assertEqual(feed["products"]["77"]["history"][-1][1], 9900)
 
+    def test_known_product_continues_its_published_history(self):
+        feed = file_feed.update(file_feed.empty(), [raw(15000)], T0, {("cps", "테스트 키보드"): 77})
+        self.assertEqual(feed["deals"], [])
+        old = [[T0 - d * DAY, 20000] for d in range(20, 4, -1)]
+        self.assertEqual(file_feed.seed_histories(feed, lambda pid: old), 1)
+        file_feed.update(feed, [raw(15000)], T0)
+        self.assertEqual(feed["deals"][0]["baseline_price"], 20000)
+        self.assertEqual(len(feed["products"]["77"]["history"]), 17)
+        self.assertEqual(file_feed.seed_histories(feed, lambda pid: old), 0)
+
+    def test_failed_history_read_is_retried(self):
+        feed = file_feed.update(file_feed.empty(), [raw(15000)], T0, {("cps", "테스트 키보드"): 77})
+        file_feed.seed_histories(feed, lambda pid: None)
+        self.assertNotIn("seeded", feed["products"]["77"])
+
     def test_unseen_products_leave(self):
         feed = file_feed.update(file_feed.empty(), [raw(10000)], T0)
         file_feed.update(feed, [raw(1500, ext="2")], T0 + 15 * DAY)

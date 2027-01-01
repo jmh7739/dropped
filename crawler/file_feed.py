@@ -29,6 +29,7 @@ KEEP_UNSEEN = 14 * 86400
 DEAL_TTL = 6 * 3600            # 한두 번 수집이 빠져도 바로 내리지 않는다
 FEED_URL = "https://github.com/jmh7739/dropped/releases/download/live-prices/live-prices.json"
 INDEX_URL = "https://dropped.kr/snapshot/index.json"
+HISTORY_URL = "https://dropped.kr/snapshot/p/{}.json"
 PATH = Path(os.getenv("CRAWLER_FILE_FEED", str(Path(__file__).resolve().parent / ".state" / "live-prices.json")))
 CATEGORY_NAMES = {
     "digital": "디지털/컴퓨터", "mobile": "모바일/태블릿", "appliance": "가전", "living": "생활/주방",
@@ -85,6 +86,36 @@ def known_ids() -> dict[tuple[str, str], int]:
         key = (p["platform"], p["title"])
         found[key] = None if key in found else int(pid)
     return {k: v for k, v in found.items() if v}
+
+
+def site_history(pid: int) -> list | None:
+    """사이트가 공개 중인 그 상품의 과거 관측(날짜별 최저·마지막 가격). 실패하면 None(다음에 다시)."""
+    import requests
+    try:
+        r = requests.get(HISTORY_URL.format(pid), timeout=15)
+        if r.status_code == 404:
+            return []
+        r.raise_for_status()
+        return [[int(t), int(p)] for t, p in r.json()["history"] if p > 0]
+    except Exception:
+        return None
+
+
+def seed_histories(feed: dict, fetch=site_history) -> int:
+    """기존 번호를 이어 쓰는 상품은 우리가 전에 관측한 이력을 한 번 이어 붙인다."""
+    from concurrent.futures import ThreadPoolExecutor
+    waiting = [p for p in feed["products"].values() if p["id"] < ID_BASE and not p.get("seeded")]
+    added = 0
+    with ThreadPoolExecutor(8) as pool:
+        for p, old in zip(waiting, pool.map(lambda p: fetch(p["id"]), waiting)):
+            if old is None:
+                continue
+            p["seeded"] = True
+            first = p["history"][0][0] if p["history"] else float("inf")
+            older = [h for h in old if h[0] < first]
+            p["history"] = older + p["history"]
+            added += bool(older)
+    return added
 
 
 def assign_id(key: str, used: set[int]) -> int:
@@ -186,7 +217,12 @@ def run(sources: list) -> int:
     if not raws:
         print("::warning::파일 수집 결과가 없어 이전 파일을 유지함")
         return 0
-    update(feed, list(raws.values()), int(time.time()), known_ids())
+    now = int(time.time())
+    known = known_ids()
+    update(feed, list(raws.values()), now, known)
+    if seeded := seed_histories(feed):
+        print(f"[file_feed] 기존 이력을 이어 붙인 상품 {seeded}개")
+        update(feed, list(raws.values()), now, known)
     PATH.parent.mkdir(parents=True, exist_ok=True)
     PATH.write_text(json.dumps(feed, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     drops = sum(1 for d in feed["deals"] if d["baseline_price"] is not None)
