@@ -48,6 +48,7 @@ test "$(curl -sS -m 60 -o /tmp/dropped-preview-home.html -w '%{http_code}' "http
 grep -q 'dropped.kr' /tmp/dropped-preview-home.html
 
 SITE_HOST=dropped.kr PARAM_LIMITS='{"/store-deals":1}' node scripts/static-edge/prerender.mjs "http://127.0.0.1:$PORT" 3000
+node scripts/static-edge/defer-scripts.mjs dist/client/__static
 HTML_COUNT=$(find dist/client/__static -maxdepth 1 -name '*.html' | wc -l)
 # Price pages without a readable record are answered live with 503 and are not stored,
 # so the minimum covers the editorial and store pages that never depend on the database.

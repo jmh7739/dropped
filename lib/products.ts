@@ -86,7 +86,7 @@ export const getProductReport = cache(async function getProductReport(
       currentPrice: lastHistory?.price ?? null, history,
       hasActiveDeal: snap.hasActiveDeal, likeCount: snap.likeCount,
       lastCheckedAt: lastHistory?.collectedAt ?? null,
-      snapshotAt: read.snapshotOnly ? index?.generatedAt ?? null : null,
+      snapshotAt: read.snapshotOnly ? snap.feedAt ?? index?.generatedAt ?? null : null,
     };
   }
   if (!supabase) return null;
@@ -170,6 +170,39 @@ export interface TrackedProductRow extends ProductSearchRow {
   createdAt: string;
 }
 
+/** DB를 읽지 못할 때 정적 사본에서 최근 14일 안에 확인한 상품을 찾는다(최근 확인순). */
+async function snapshotRows(limit: number, term = ""): Promise<TrackedProductRow[]> {
+  const index = await getSnapshotIndex();
+  if (!index) return [];
+  const words = term.toLowerCase().split(/\s+/).filter(Boolean);
+  const since = Date.now() - 14 * 86400_000;
+  const ids = Object.entries(index.products)
+    .filter(([, p]) => p.current && p.lastCheckedAt && Date.parse(p.lastCheckedAt) >= since && usableProductTitle(p.title)
+      && productImageQuality(normalizeProductImage(p.imageUrl)) > 0 && words.every((w) => p.title.toLowerCase().includes(w)))
+    .sort(([, a], [, b]) => Date.parse(b.lastCheckedAt!) - Date.parse(a.lastCheckedAt!) || (b.observedDays ?? 0) - (a.observedDays ?? 0))
+    .slice(0, limit).map(([id]) => Number(id));
+  const rows: TrackedProductRow[] = [];
+  for (const p of await Promise.all(ids.map(getSnapshotProduct))) {
+    if (!p) continue;
+    const history = toPricePoints(p.history).filter((pt) => Date.parse(pt.collectedAt) >= Date.now() - 90 * 86400_000);
+    const last = history[history.length - 1];
+    const stats = last ? priceStats(history, last.price) : null;
+    if (!stats) continue;
+    const rate = stats.avg30 && stats.avg30 > last.price ? Math.round(((stats.avg30 - last.price) / stats.avg30) * 100) : 0;
+    const v = isFreshPriceObservation(last.collectedAt) ? buyVerdict(rate, stats.isLowest, stats.lowestLabel, stats.enoughData) : stalePriceVerdict();
+    rows.push({
+      id: p.id, title: p.title, imageUrl: normalizeProductImage(p.imageUrl), mallName: canonicalMallName(p.mallName, p.platform),
+      platform: p.platform, categorySlug: p.categorySlug, categoryName: p.categoryName, currentPrice: last.price,
+      unitPrice: deriveUnitPrice(p.title, last.price, p.unitPrice), verdictIcon: v.icon, verdictTitle: v.title, verdictTier: v.tier,
+      verdictCls: v.cls, rate, trackedDays: stats.trackedDays, averagePrice: stats.avg30,
+      lowestPrice: stats.trackedDays >= 90 ? (stats.min90 ?? stats.minAll) : stats.minAll,
+      averageLabel: averagePeriodLabel(stats.trackedDays), lowestLabel: lowestPeriodLabel(stats.trackedDays),
+      lastCheckedAt: last.collectedAt, createdAt: history[0].collectedAt,
+    });
+  }
+  return rows;
+}
+
 /**
  * 아직 검증 핫딜이 되지 않은 상품까지 포함한 실제 가격 추적 카탈로그.
  * 판매처 피드에 들어온 상품을 숨기지 않고 현재가·관측 기간과 함께 공개한다.
@@ -185,6 +218,10 @@ export const getRecentlyTrackedProducts = cache(async function getRecentlyTracke
     .select(selection)
     .order("created_at", { ascending: false })
     .limit(safeLimit);
+  if (error || !recent) {
+    const saved = await snapshotRows(safeLimit);
+    if (saved.length) return saved;
+  }
   if (error || !recent) throw new Error(`Product catalog unavailable: ${error?.code ?? "empty response"}`);
   // A product can have been discovered days ago and only receive its first
   // verified MarketBot price today. Include tracked affiliate products even
@@ -299,7 +336,8 @@ export async function searchProducts(
     .select("id,title,image_url,mall_name,platform,external_product_id,unit_price, categories(slug,name)")
     .ilike("title", pattern)
     .limit(40);
-  if (error || !prods || prods.length === 0) return [];
+  if (error) return snapshotRows(limit, term);
+  if (!prods || prods.length === 0) return [];
 
   const ids = prods.map((p: any) => p.id);
   const since = new Date(Date.now() - 90 * 86400000).toISOString();

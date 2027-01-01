@@ -13,7 +13,7 @@ function load(file, dependencies = {}) {
   return result.exports;
 }
 
-const noSnapshot = { getSnapshotIndex: async () => null, getSnapshotProduct: async () => null, toPricePoints: () => [] };
+const noSnapshot = { getFeedDeals: async () => null, getSnapshotIndex: async () => null, getSnapshotProduct: async () => null, toPricePoints: () => [] };
 
 async function main() {
   const { deriveUnitPrice } = load('lib/unitPrice.ts');

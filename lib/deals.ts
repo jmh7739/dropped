@@ -3,7 +3,7 @@ import { withTtlCache } from "./ttlCache";
 import { Deal, PricePoint, HOT_LIKE_THRESHOLD } from "./types";
 import { headlineDropRate, hotDealScore, dropScore } from "./dropMetrics";
 import { readPriceHistory } from "./priceHistory";
-import { getSnapshotProduct, toPricePoints } from "./priceSnapshot";
+import { getFeedDeals, getSnapshotIndex, getSnapshotProduct, toPricePoints } from "./priceSnapshot";
 import { listDiscountRate } from "./format";
 import { deriveUnitPrice } from "./unitPrice";
 import { priceStats } from "./priceReport";
@@ -328,7 +328,12 @@ async function activeDealRows(kind: "drop" | "curated" | "all"): Promise<any[]> 
     for (let offset = 0; offset < 5000; offset += 1000) {
       const { data, error } = await supabase.from("v_active_deals").select(DEAL_LIST_COLUMNS)
         .eq("status", "active").order("deal_id", { ascending: true }).range(offset, offset + 999);
-      if (error || !data) throw new Error(`Deal listing unavailable: ${error?.code ?? "empty response"}`);
+      if (error || !data) {
+        // DB가 멈춘 동안에는 수집기가 파일로 남긴 최근 관측을 쓴다. 그것도 없으면 실패로 알린다.
+        const feed = await getFeedDeals();
+        if (feed) return feed;
+        throw new Error(`Deal listing unavailable: ${error?.code ?? "empty response"}`);
+      }
       out.push(...data);
       if (data.length < 1000) break;
     }
@@ -507,5 +512,5 @@ export async function getLastPriceUpdate(): Promise<string | null> {
     .select("collected_at")
     .order("collected_at", { ascending: false })
     .limit(1);
-  return data?.[0]?.collected_at ?? null;
+  return data?.[0]?.collected_at ?? (await getSnapshotIndex())?.feedAt ?? null;
 }

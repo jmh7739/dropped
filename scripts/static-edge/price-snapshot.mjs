@@ -24,6 +24,9 @@ let outDir = path.resolve(process.argv[2] ?? "dist/client/snapshot");
 let sources = (process.env.SNAPSHOT_SOURCES ?? process.env.SNAPSHOT_SOURCE ?? "https://dropped.kr,https://hotdeal-curation.jmh7739.workers.dev")
   .split(",").map((s) => s.trim()).filter(Boolean);
 let seedPath = SEED;
+// Prices the collector keeps in a file while the database is paused (crawler/file_feed.py).
+let feedUrl = process.env.LIVE_FEED_URL ?? "https://github.com/jmh7739/dropped/releases/download/live-prices/live-prices.json";
+const FEED_MAX_AGE_MS = 24 * 3600_000;
 let dbUrl = process.env.SUPABASE_URL;
 let dbKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 let egressBytes = 0;
@@ -185,7 +188,48 @@ export async function refresh(prev) {
   return { version: VERSION, generatedAt: now.toISOString(), products, knownIds, metaRefreshedAt: metaStale ? now.toISOString() : prev.metaRefreshedAt };
 }
 
-export function write(snap) {
+async function readFeed() {
+  try {
+    const res = await fetch(feedUrl, { signal: AbortSignal.timeout(60000) });
+    const data = res.ok ? await res.json() : null;
+    return usable(data) ? data : null;
+  } catch (error) {
+    console.warn("live price feed unavailable:", String(error).slice(0, 120));
+    return null;
+  }
+}
+
+/**
+ * Adds the file feed's observations to the snapshot and returns the deal rows to list.
+ * `generatedAt` stays as it is: it marks how far the database rows have been read.
+ */
+export function mergeFeed(snap, feed, now = Date.now()) {
+  if (!usable(feed) || !(now - stamp(feed) <= FEED_MAX_AGE_MS)) return [];
+  const keepFrom = Math.floor(now / 1000) - KEEP_DAYS * 86400;
+  for (const p of Object.values(snap.products)) p.hasActiveDeal = false;
+  for (const p of Object.values(feed.products)) {
+    if (!p.history?.length) continue;
+    const old = snap.products[p.id];
+    snap.products[p.id] = {
+      id: p.id, platform: p.platform, title: p.title, imageUrl: p.imageUrl, productUrl: p.productUrl,
+      affiliateUrl: p.affiliateUrl, listPrice: p.listPrice, mallName: p.mallName ?? null, shippingFee: p.shippingFee ?? null,
+      unitPrice: p.unitPrice ?? null, categorySlug: p.categorySlug, categoryName: p.categoryName,
+      hasActiveDeal: false, likeCount: old?.likeCount ?? 0,
+      history: downsampleDaily([...(old?.history ?? []), ...p.history].filter(([t]) => t >= keepFrom)),
+      feedAt: feed.generatedAt,
+    };
+  }
+  snap.knownIds = (snap.knownIds ?? []).filter((id) => !(String(id) in snap.products));
+  return (feed.deals ?? []).filter((d) => d.product_id in snap.products).map((d) => {
+    const p = snap.products[d.product_id];
+    p.hasActiveDeal = true;
+    return { ...d, platform: p.platform, mall_name: p.mallName, shipping_fee: p.shippingFee, title: p.title,
+      image_url: p.imageUrl, affiliate_url: p.affiliateUrl, product_url: p.productUrl, category_slug: p.categorySlug,
+      category_name: p.categoryName, like_count: p.likeCount, click_count: 0, unit_price: p.unitPrice };
+  });
+}
+
+export function write(snap, deals = [], feedAt = null) {
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(path.join(outDir, "p"), { recursive: true });
   const index = { version: VERSION, generatedAt: snap.generatedAt, knownIds: snap.knownIds, products: {} };
@@ -203,12 +247,14 @@ export function write(snap) {
       observedDays: new Set(p.history.map(([t]) => kstDay(t))).size,
     };
   }
+  if (feedAt) index.feedAt = feedAt;
   fs.writeFileSync(path.join(outDir, "index.json"), JSON.stringify(index));
+  fs.writeFileSync(path.join(outDir, "deals.json"), JSON.stringify({ version: VERSION, feedAt, deals }));
   fs.writeFileSync(path.join(outDir, "all.json"), JSON.stringify(snap));
 }
 
 export function configure(opts) {
-  ({ outDir = outDir, dbUrl = dbUrl, dbKey = dbKey, sources = sources, seedPath = seedPath } = opts);
+  ({ outDir = outDir, dbUrl = dbUrl, dbKey = dbKey, sources = sources, seedPath = seedPath, feedUrl = feedUrl } = opts);
   egressBytes = 0;
   requests = 0;
 }
@@ -226,8 +272,11 @@ export async function main() {
   }
   // Never replace a snapshot that has products with one that has fewer.
   if (count(snap) < count(prev)) { console.warn("refreshed snapshot is smaller than the previous one; keeping previous"); snap = prev; status = "kept-previous"; }
-  write(snap);
-  console.log(JSON.stringify({ status, generatedAt: snap.generatedAt, products: count(snap), knownWithoutData: snap.knownIds.length, databaseRequests: requests, databaseBytes: egressBytes }));
+  // The database is the source whenever it answers; the file only covers a pause.
+  const feed = status === "refreshed" ? null : await readFeed();
+  const deals = feed ? mergeFeed(snap, feed) : [];
+  write(snap, deals, deals.length || Object.values(snap.products).some((p) => p.feedAt === feed?.generatedAt) ? feed?.generatedAt ?? null : null);
+  console.log(JSON.stringify({ status, feedAt: feed?.generatedAt ?? null, feedDeals: deals.length, generatedAt: snap.generatedAt, products: count(snap), knownWithoutData: snap.knownIds.length, databaseRequests: requests, databaseBytes: egressBytes }));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) await main();

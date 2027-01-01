@@ -81,6 +81,7 @@ test("a blocked database keeps the previous snapshot unchanged", async () => {
   let dbCalls = 0;
   globalThis.fetch = async (url) => {
     if (String(url).startsWith("https://live.example")) return new Response(JSON.stringify({ version: 1, generatedAt: null, products: {}, knownIds: [9] }), { status: 200 });
+    if (!String(url).startsWith("https://db.example")) return new Response("", { status: 404 });
     dbCalls += 1;
     return new Response('{"message":"exceed_egress_quota"}', { status: 402 });
   };
@@ -89,4 +90,22 @@ test("a blocked database keeps the previous snapshot unchanged", async () => {
   const index = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8"));
   assert.equal(index.generatedAt, seed.generatedAt);
   assert.equal(index.products[9].current, 500);
+});
+
+test("the file feed adds observations and deals, and is ignored once it is a day old", async () => {
+  const { mergeFeed } = await import("./price-snapshot.mjs");
+  const now = Date.parse("2027-01-02T00:00:00Z"), t = Math.floor(now / 1000);
+  const snap = () => ({ version: 1, generatedAt: "2026-11-14T00:00:00Z", knownIds: [5], products: { 7: { id: 7, title: "옛 상품", hasActiveDeal: true, likeCount: 3, history: [[t - 60 * 86400, 900]] } } });
+  const product = (id, price) => ({ id, key: `cps:${id}`, platform: "cps", title: `상품 ${id}`, imageUrl: "", productUrl: "#", affiliateUrl: "#", listPrice: 0, categorySlug: "food", categoryName: "식품", history: [[t - 60, price]] });
+  const feed = { version: 1, generatedAt: new Date(now - 60000).toISOString(), products: { 5: product(5, 100), 7: product(7, 800) }, deals: [{ deal_id: 7, product_id: 7, current_price: 800, baseline_price: 900 }, { deal_id: 99, product_id: 99 }] };
+  const merged = snap();
+  const deals = mergeFeed(merged, feed, now);
+  assert.deepEqual(deals.map((d) => [d.product_id, d.title, d.category_slug]), [[7, "상품 7", "food"]]);
+  assert.deepEqual(merged.products[7].history.map(([, p]) => p), [900, 800]);
+  assert.equal(merged.products[7].likeCount, 3);
+  assert.equal(merged.generatedAt, "2026-11-14T00:00:00Z", "the database read position does not move");
+  assert.deepEqual(merged.knownIds, []);
+  const stale = snap();
+  assert.deepEqual(mergeFeed(stale, feed, now + 2 * 86400000), []);
+  assert.equal(stale.products[7].history.length, 1);
 });

@@ -25,6 +25,8 @@ export type SnapshotProduct = {
   likeCount: number;
   /** [epoch seconds, price] 오름차순. 최근 365일만 보관. */
   history: [number, number][];
+  /** DB가 멈춘 동안 파일 수집으로 마지막에 갱신된 시각. */
+  feedAt?: string;
 };
 
 export type SnapshotIndexEntry = {
@@ -48,6 +50,8 @@ export type SnapshotIndex = {
   products: Record<string, SnapshotIndexEntry>;
   /** 과거 sitemap에 실렸지만 아직 사본이 없는 상품 번호(있는 상품이므로 404가 아니라 503). */
   knownIds: number[];
+  /** 파일 수집분을 합쳤을 때 그 수집 시각. */
+  feedAt?: string;
 };
 
 export const toPricePoints = (h: [number, number][]): PricePoint[] =>
@@ -98,6 +102,13 @@ export async function getSnapshotProduct(id: number): Promise<SnapshotProduct | 
   if (productMemo.size > 200) productMemo.clear();
   productMemo.set(id, ok);
   return ok;
+}
+
+/** DB가 멈춘 동안 파일로 수집한 활성 딜(v_active_deals와 같은 열 이름). 24시간이 지나면 쓰지 않는다. */
+export async function getFeedDeals(now = Date.now()): Promise<Record<string, unknown>[] | null> {
+  const data = await readJson<{ version: number; feedAt: string | null; deals: Record<string, unknown>[] }>("/snapshot/deals.json");
+  if (!data || data.version !== SNAPSHOT_VERSION || !data.feedAt || !Array.isArray(data.deals)) return null;
+  return now - Date.parse(data.feedAt) <= 24 * 3600_000 ? data.deals : null;
 }
 
 /** 사본이 있거나 과거에 공개된 적 있는 상품인지. */
