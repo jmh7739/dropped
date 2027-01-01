@@ -111,6 +111,7 @@ export default async function ProductPricePage({
           trackedDays: stats.trackedDays,
           checkedAt: r.lastCheckedAt ?? null,
           avg30Price: stats.avg30 ?? null,
+          avg90Price: stats.avg90 ?? null,
         })
       : null;
   const scoreTone = score?.tone ?? (score ? null : verdict ? null : "weak");
@@ -237,7 +238,7 @@ export default async function ProductPricePage({
           </div>
           {stats?.enoughData && stats.avg30 != null && currentPrice != null && (
             <p className="mt-2 text-sm text-gray-600">
-              최근 30일 관측 평균 {formatWon(stats.avg30)} 대비 {realRate > 0 ? `${realRate}% 낮음` : "하락 아님"} · 가격 점수는 이전 최저가와 추적 기간도 함께 반영합니다.
+              최근 30일 관측 평균 {formatWon(stats.avg30)} 대비 {realRate > 0 ? `${realRate}% 낮음` : stats.avg30 > currentPrice ? `낮지만 90일 평균 ${formatWon(stats.avg90 ?? stats.avg30)}보다는 싸지 않음` : "하락 아님"} · 가격 점수는 이전 최저가와 추적 기간도 함께 반영합니다.
             </p>
           )}
 

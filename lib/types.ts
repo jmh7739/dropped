@@ -42,6 +42,7 @@ export interface Deal {
   endedAt: string | null;
   checkedAt: string | null;
   avg30Price: number | null;
+  avg90Price?: number | null; // 있으면 30일 평균만 잠깐 오른 경우를 하락으로 보지 않는다
   min90Price: number | null;
   max90Price: number | null;
   trackedDays: number | null;

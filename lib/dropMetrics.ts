@@ -14,6 +14,7 @@ type ScoreInput = Pick<
   | "trackedDays"
   | "checkedAt"
   | "avg30Price"
+  | "avg90Price"
 >;
 
 export type DropScoreResult = {
@@ -86,8 +87,11 @@ export function headlineDropRate(d: {
   discountVsAvg: number | null;
   discountVsList: number;
   avg30Price?: number | null;
+  avg90Price?: number | null;
   currentPrice?: number;
 }): number {
+  // 최근에 잠깐 올랐다 내린 가격은 90일 평균보다 싸야 하락으로 본다.
+  if (d.avg90Price && d.currentPrice && d.currentPrice >= d.avg90Price) return 0;
   if (d.avg30Price && d.currentPrice && d.avg30Price > d.currentPrice) {
     return Math.round(((d.avg30Price - d.currentPrice) / d.avg30Price) * 100);
   }
@@ -192,7 +196,10 @@ export function dropScore(d: ScoreInput): DropScoreResult {
     )
   );
 
-  const summary = `${averageComparisonText(d)} ${days}일 동안 추적한 가격입니다.`;
+  const aboveUsual = d.avg90Price != null && d.avg90Price > 0 && d.currentPrice >= d.avg90Price && (d.avg30Price ?? 0) > d.currentPrice;
+  const summary = aboveUsual
+    ? `최근 30일 평균보다는 낮지만 90일 평균 이상이며, ${days}일 동안 추적한 가격입니다.`
+    : `${averageComparisonText(d)} ${days}일 동안 추적한 가격입니다.`;
   if (days < 7) {
     return {
       score,

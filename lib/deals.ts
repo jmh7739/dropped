@@ -69,6 +69,7 @@ export function rowToDeal(row: any, history: PricePoint[]): Deal {
     endedAt: row.ended_at,
     checkedAt: useObservation ? lastObservation.collectedAt : row.checked_at ?? row.updated_at ?? null,
     avg30Price: stats?.avg30 ?? (row.avg30_price != null ? Number(row.avg30_price) : null),
+    avg90Price: stats?.avg90 ?? null,
     min90Price: stats?.min90 ?? (row.min90_price != null ? Number(row.min90_price) : null),
     max90Price: stats?.max90 ?? (row.max90_price != null ? Number(row.max90_price) : null),
     // DB 뷰는 경과일을 ceil()로 집계한다. 89일 몇 시간이 90일로 보이는

@@ -199,6 +199,7 @@ export function buyVerdict(
  *   ⚠️ 큐레이션(정가대비) 딜은 평소가 추적이 아니라 대상 아님 → 호출부에서 제외.
  */
 export function dealVerdict(d: {
+  avg90Price?: number | null;
   discountVsAvg: number | null;
   avg30Price: number | null;
   currentPrice: number;
@@ -208,8 +209,9 @@ export function dealVerdict(d: {
 }): Verdict {
   const days = d.trackedDays ?? 0;
   const points = d.historyPointCount ?? 0;
-  const rate =
-    d.avg30Price && d.avg30Price > d.currentPrice
+  const rate = d.avg90Price && d.currentPrice >= d.avg90Price
+    ? 0
+    : d.avg30Price && d.avg30Price > d.currentPrice
       ? Math.round(((d.avg30Price - d.currentPrice) / d.avg30Price) * 100)
       : Math.max(0, Math.round(d.discountVsAvg ?? 0));
   const enoughData = points >= 20 && days >= 14;
