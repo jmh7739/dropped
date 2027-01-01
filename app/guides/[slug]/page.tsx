@@ -6,6 +6,7 @@ import Breadcrumb from "@/components/Breadcrumb";
 import { GUIDES, getGuide } from "@/lib/guides";
 import { SITE_URL } from "@/lib/site";
 import { getDeals } from "@/lib/deals";
+import { guideStats } from "@/lib/guideStats";
 import { guideCases } from "@/lib/guideCases";
 import { observedAtLabel } from "@/lib/format";
 import { GUIDE_UPDATED, SISTER_LINKS } from "@/lib/guideMeta";
@@ -33,6 +34,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   if (!guide) notFound();
   const deals = await getDeals().catch((error) => { console.error("guide cases unavailable", error); return []; });
   const data = guideCases(guide.slug, deals);
+  const stats = guideStats(guide.slug, deals);
   const url = `${SITE_URL}/guides/${guide.slug}`;
   const articleLd = {
     "@context": "https://schema.org",
@@ -63,6 +65,20 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
           <p className="mt-3 text-base leading-8 text-gray-700">{section.body}</p>
         </section>
       ))}
+
+      {stats && (
+        <section aria-labelledby="guide-stats" className="mt-10 rounded-xl border border-gray-200 bg-white p-5">
+          <h2 id="guide-stats" className="text-lg font-bold text-gray-900">{stats.title}</h2>
+          <p className="mt-2 text-base leading-7 text-gray-700">{stats.note}</p>
+          <div className="mt-3 overflow-x-auto" role="region" aria-labelledby="guide-stats" tabIndex={0}>
+            <table className="w-full text-left text-sm tabular-nums">
+              <thead><tr className="border-b border-gray-200">{stats.head.map((cell) => <th key={cell} scope="col" className="whitespace-nowrap py-2 pr-4">{cell}</th>)}</tr></thead>
+              <tbody>{stats.rows.map((row, i) => <tr key={i} className="border-b border-gray-100 last:border-0">{row.map((cell, j) => j === 0 ? <th key={j} scope="row" className="min-w-[8rem] py-2.5 pr-4 font-semibold">{cell}</th> : <td key={j} className="whitespace-nowrap py-2.5 pr-4">{cell}</td>)}</tr>)}</tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-base leading-7 text-gray-700">{stats.reading}</p>
+        </section>
+      )}
 
       {data && (
         <section aria-labelledby="real-cases" className="mt-10 rounded-xl border border-gray-200 bg-white p-5">

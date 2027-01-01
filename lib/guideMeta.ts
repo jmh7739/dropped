@@ -1,5 +1,5 @@
 /** 가이드 본문을 마지막으로 점검·보강한 날짜. 내용을 고치면 함께 바꿉니다. */
-export const GUIDE_UPDATED = "2026-11-15";
+export const GUIDE_UPDATED = "2027-01-01";
 
 /** 같은 운영자의 다른 사이트 중, 그 가이드 독자에게 실제로 도움이 되는 곳만 연결합니다. */
 export const SISTER_LINKS: Record<string, { href: string; label: string; note: string }> = {

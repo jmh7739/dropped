@@ -19,6 +19,7 @@ import SearchBar from "@/components/SearchBar";
 import Pagination from "@/components/Pagination";
 import { PAGE_SIZE } from "@/lib/nav";
 import { CATEGORIES } from "@/lib/types";
+import NewSinceVisit from "@/components/NewSinceVisit";
 import SavedPriceWatches from "@/components/SavedPriceWatches";
 import SafeImage from "@/components/SafeImage";
 import { getPriceInsights } from "@/lib/insights";
@@ -350,6 +351,7 @@ export default async function Home({
         </Link>
       )}
       {isDefaultHome && <SavedPriceWatches />}
+      {isDefaultHome && <div className="mb-6 empty:hidden"><NewSinceVisit storageKey="dropped:seen:v1" noun="가격 하락 상품" items={mainDeals.slice(0, 80).map((d) => ({ id: String(d.productId), label: d.title.length > 28 ? `${d.title.slice(0, 27)}…` : d.title, href: `/deal/${d.id}` }))} /></div>}
       {isDefaultHome && <nav aria-label="어떤 가격을 찾으세요?" className="mb-6 grid gap-2 sm:grid-cols-3">{[['/store-deals','마트·편의점 행사','기간·회원·1+1 조건 확인'],['#observed-deals','가격 내려간 상품','관측 이력이 있는 상품 비교'],['/unit-price','묶음 가격 비교','100g·1개당 가격 계산']].map(([href,title,copy])=><Link key={href} href={href} className="flex min-h-20 flex-col justify-center rounded-xl border border-gray-200 bg-white px-4 py-3 hover:border-red-300"><strong className="text-sm text-gray-950">{title} →</strong><span className="mt-1 text-sm leading-6 text-gray-600">{copy}</span></Link>)}</nav>}{isDefaultHome && <RetailHighlights />}
       {isDefaultHome && domesticSpotlight.length > 0 && (
         <section aria-labelledby="domestic-deals" className="mb-8">

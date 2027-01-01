@@ -56,7 +56,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ko">
-      <head>
+      <head><link rel="manifest" href="/manifest.webmanifest" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link
           rel="alternate"
           type="application/rss+xml"

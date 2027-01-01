@@ -39,7 +39,7 @@ export default function PrivacyPage() {
           <tbody>
             <tr><td className={cell}>접속기록</td><td className={cell}>IP 주소, 접속 일시, 요청 주소, 브라우저·기기 정보(User-Agent), 참조 주소</td><td className={cell}>사이트 접속 시 Cloudflare 서버에서 자동 생성</td></tr>
             <tr><td className={cell}>쿠키·온라인 식별자</td><td className={cell}>Google Analytics 쿠키(_ga 등), 광고 쿠키·광고 식별자, 방문 페이지·체류 시간 등 행태정보</td><td className={cell}>Google Analytics 4·Google AdSense 스크립트가 자동 수집</td></tr>
-            <tr><td className={cell}>브라우저 저장 정보</td><td className={cell}>무작위 방문자 식별자, 좋아요 기록, 관심 상품·장보기 목록, 목표가 기록, 마지막 방문 시각</td><td className={cell}>이용자 브라우저의 로컬 저장소에 저장(좋아요 시 무작위 식별자와 상품 번호만 서버에 전송)</td></tr>
+            <tr><td className={cell}>브라우저 저장 정보</td><td className={cell}>무작위 방문자 식별자, 좋아요 기록, 관심 상품·장보기 목록, 목표가 기록, 마지막으로 본 상품 번호, 마지막 방문 시각</td><td className={cell}>이용자 브라우저의 로컬 저장소에 저장(좋아요 시 무작위 식별자와 상품 번호만 서버에 전송)</td></tr>
             <tr><td className={cell}>문의 이메일</td><td className={cell}>이메일 주소, 이름(적은 경우), 문의 내용</td><td className={cell}>이용자가 보낸 이메일</td></tr>
           </tbody>
         </table>
