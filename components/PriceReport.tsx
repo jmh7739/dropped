@@ -30,7 +30,9 @@ export default function PriceReport({
       ? "🟢"
       : dropScore?.tone === "ok"
         ? "🟡"
-        : "🔴";
+        : dropScore?.tone === "weak"
+          ? "🔵"
+          : "🟠";
   const rows: { label: string; value: number | null; hi?: boolean }[] = [
     { label: "마지막 확인가", value: stats.current, hi: true },
     { label: averagePeriodLabel(d), value: stats.avg30 },

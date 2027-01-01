@@ -220,7 +220,7 @@ export default async function ProductPricePage({
             <StalePriceNotice lastCheckedAt={r.lastCheckedAt} initialStale={!freshObservation}>
               {!r.hasActiveDeal && (
                 <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">
-                  이 특가는 종료되었거나 판매 페이지 가격이 바뀌었을 수 있습니다. 마지막 수집 가격 기준으로 비슷한 현재 특가를 확인해 주세요.
+                  지금은 특가 목록에 올라 있지 않은 상품입니다. 아래는 마지막으로 확인한 가격이며, 비슷한 상품의 현재 특가도 함께 비교해 보세요.
                 </div>
               )}
             </StalePriceNotice>

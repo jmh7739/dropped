@@ -50,7 +50,7 @@ export function analyzePriceHistory(history: PricePoint[], stats: PriceStats, no
   }
   const position = stats.current <= band.low
     ? "자주 보인 가격대의 아래쪽"
-    : stats.current >= band.high
+    : stats.current > band.high
       ? "자주 보인 가격대의 위쪽"
       : "자주 보인 가격대 안";
   paragraphs.push(`마지막 확인가 ${won(stats.current)}은 ${position}에 있습니다. 기록 중 이보다 낮았던 날은 ${stats.percentile}%이고, 기록상 최저가 ${won(min)}은 ${kstDate(lowestDay.collectedAt)}에 마지막으로 나타났습니다.${atLowCount > 1 ? ` 최저가 근처(2% 이내)는 ${atLowCount}일 관측돼, 한 번뿐인 오류값은 아닌 것으로 보입니다.` : " 최저가 근처 가격은 하루만 관측돼, 일시적인 쿠폰·오류 가격이었을 수도 있습니다."}`);
@@ -63,7 +63,7 @@ export function analyzePriceHistory(history: PricePoint[], stats: PriceStats, no
   } else if (stats.current <= band.low) {
     whenToBuy.push(`마지막 확인가는 자주 보인 가격대의 아래쪽입니다. 최저가 ${won(min)}까지 기다릴지는 ${daysSinceLowest > 30 ? "최저가가 한 달 넘게 나오지 않았다는 점" : "최저가가 최근에도 나왔다는 점"}을 함께 고려하세요.`);
   } else if (stats.percentile < 50) {
-    whenToBuy.push(`마지막 확인가는 기록 중 중간보다 낮은 편입니다. 더 싸게 사려면 ${won(band.low)} 이하를 기다려 볼 수 있으며, 이 가격대는 기록한 날의 약 4분의 1에서 관측됐습니다.`);
+    whenToBuy.push(`기록한 날 가운데 이보다 쌌던 날은 ${stats.percentile}%입니다. 더 싸게 사려면 ${won(band.low)} 이하를 기다려 볼 수 있으며, 이 가격대는 기록한 날의 약 4분의 1에서 관측됐습니다.`);
   } else {
     whenToBuy.push(`마지막 확인가는 기록 중 낮은 편이 아닙니다. 급하지 않다면 ${won(band.low)} 이하로 내려올 때를 기다리는 편이 기록상 유리합니다. 이 가격대는 기록한 날의 약 4분의 1에서 관측됐습니다.`);
   }

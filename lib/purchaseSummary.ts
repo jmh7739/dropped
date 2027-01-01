@@ -73,14 +73,18 @@ export function purchaseSummary(input: PurchaseSummaryInput): PurchaseSummary {
     headline = "가격 기록이 충분히 쌓이지 않았습니다. 급하지 않다면 기록이 더 쌓인 뒤 비교하는 편이 안전합니다.";
   } else if (stats.max90 != null && stats.max90 - current <= stats.max90 * 0.03 && current <= lowest * 1.03) {
     headline = "최근 90일 동안 가격이 거의 움직이지 않았습니다. 지금 사도 기다려도 차이가 크지 않으니 필요할 때 사면 됩니다.";
+  } else if (current <= lowest && stats.minAll < current) {
+    headline = `최근 90일 중 가장 낮은 가격입니다. 다만 그 전에는 ${won(stats.minAll)}까지 내려간 기록이 있습니다. 필요한 상품이라면 아래 조건을 확인한 뒤 구매를 고려해 보세요.`;
   } else if (current <= lowest) {
     headline = "추적 기간 중 가장 낮은 가격과 같은 수준입니다. 필요한 상품이라면 아래 조건을 확인한 뒤 구매를 고려할 만한 시점입니다.";
+  } else if (current <= stats.minAll * 1.02) {
+    headline = `기록상 최저가와 ${won(current - stats.minAll)} 차이입니다. 평소보다 크게 떨어진 것은 아니어도, 기다려서 더 아낄 수 있는 금액은 적습니다.`;
   } else if (diffRate >= 5 && stats.avg90 != null && current >= stats.avg90) {
     headline = `최근 30일 평균보다는 낮지만 90일 평균 ${won(stats.avg90)}보다 비싸거나 같습니다. 급하지 않다면 기다리는 편이 낫습니다.`;
   } else if (diffRate >= 5) {
     headline = `평소보다 ${diffRate}% 낮은 편이지만 최저가는 아닙니다. 최저가와의 차이(${won(current - lowest)})를 감수할지 판단해 보세요.`;
   } else {
-    headline = "평소 가격과 비슷하거나 높습니다. 급하지 않다면 가격 알림을 걸어 두고 기다리는 편이 낫습니다.";
+    headline = `${diffRate < 0 ? "평소보다 비쌉니다" : "평소 가격과 비슷합니다"}. 급하지 않다면 원하는 가격을 저장해 두고 나중에 다시 비교하는 편이 낫습니다.`;
   }
 
   const checklist: string[] = [
