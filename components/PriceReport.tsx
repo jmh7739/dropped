@@ -96,7 +96,7 @@ export default function PriceReport({
                   r.hi ? "bg-brand/5" : ""
                 }`}
               >
-                <td className="px-4 py-2.5 text-gray-500">{r.label}</td>
+                <td className="px-4 py-2.5 text-gray-700">{r.label}</td>
                 <td
                   className={`px-4 py-2.5 text-right font-bold tabular-nums ${
                     r.hi ? "text-brand" : "text-gray-900"

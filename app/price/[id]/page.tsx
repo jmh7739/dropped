@@ -259,7 +259,7 @@ export default async function ProductPricePage({
               </div>
             )}
             {currentPrice != null && (
-              <p className="mt-1 text-sm text-gray-500">마지막 수집 시점의 가격 · 실시간 판매가가 아닙니다</p>
+              <p className="mt-1 text-sm text-gray-600">마지막 수집 시점의 가격 · 실시간 판매가가 아닙니다</p>
             )}
             {r.unitPrice && (
               <div className="mt-0.5 text-sm text-gray-600">{r.unitPrice}</div>
@@ -275,10 +275,10 @@ export default async function ProductPricePage({
             <div className="mt-4 rounded-xl border border-gray-200 bg-white p-4">
               <h2 className="text-sm font-extrabold text-gray-900">이 상품의 가격 이력</h2>
               {stats.enoughData ? <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
-                <div><dt className="text-gray-500">관측 범위</dt><dd className="font-bold">추적 {stats.trackedDays}일 · {stats.points}회 · 관측일 {stats.observedDays}일</dd></div>
-                <div><dt className="text-gray-500">{stats.trackedDays >= 30 ? "30일 평균" : `추적 ${stats.trackedDays}일 평균`}</dt><dd className="font-bold">{stats.avg30 != null ? formatWon(stats.avg30) : "자료 없음"}</dd></div>
-                <div><dt className="text-gray-500">{stats.lowestLabel}</dt><dd className="font-bold">{formatWon(stats.trackedDays >= 90 ? stats.min90 ?? stats.minAll : stats.minAll)}</dd></div>
-                <div><dt className="text-gray-500">가격 위치</dt><dd className="font-bold">더 낮았던 기록 {stats.percentile}%</dd></div>
+                <div><dt className="text-gray-600">관측 범위</dt><dd className="font-bold">추적 {stats.trackedDays}일 · {stats.points}회 · 관측일 {stats.observedDays}일</dd></div>
+                <div><dt className="text-gray-600">{stats.trackedDays >= 30 ? "30일 평균" : `추적 ${stats.trackedDays}일 평균`}</dt><dd className="font-bold">{stats.avg30 != null ? formatWon(stats.avg30) : "자료 없음"}</dd></div>
+                <div><dt className="text-gray-600">{stats.lowestLabel}</dt><dd className="font-bold">{formatWon(stats.trackedDays >= 90 ? stats.min90 ?? stats.minAll : stats.minAll)}</dd></div>
+                <div><dt className="text-gray-600">가격 위치</dt><dd className="font-bold">더 낮았던 기록 {stats.percentile}%</dd></div>
               </dl> : <p className="mt-2 text-sm text-gray-600">추적 {stats.trackedDays}일 · 가격 확인 {stats.points}회 중 서로 다른 관측일은 {stats.observedDays}일입니다. 가격 판정에는 최소 14일의 추적 기간과 서로 다른 관측일 14일이 모두 필요합니다.</p>}
             </div>
           )}
@@ -377,7 +377,7 @@ export default async function ProductPricePage({
             <h2 className="text-base font-bold">📦 비슷한 상품 특가</h2>
             <Link
               href={categoryHref}
-              className="text-sm text-gray-500 hover:text-gray-800"
+              className="text-sm text-gray-600 hover:text-gray-800"
             >
               더보기 →
             </Link>
