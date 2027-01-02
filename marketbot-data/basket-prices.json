@@ -1,6 +1,36 @@
 {
- "checkedAt": "2027-01-02T16:07:23+09:00",
+ "checkedAt": "2027-01-03T03:44:30+09:00",
  "items": [
+  {
+   "id": "rice",
+   "name": "쌀",
+   "group": "곡물·채소",
+   "unit": "20kg",
+   "day": "20261231",
+   "price": 65010,
+   "shops": 48,
+   "byCity": false,
+   "mart": 65194,
+   "market": 64644,
+   "week": {
+    "day": "20261224",
+    "percent": 1.6,
+    "difference": 1050,
+    "shops": 48
+   },
+   "month": {
+    "day": "20261203",
+    "percent": 2.7,
+    "difference": 1731,
+    "shops": 48
+   },
+   "year": {
+    "day": "20260102",
+    "percent": 3.0,
+    "difference": 1864,
+    "shops": 41
+   }
+  },
   {
    "id": "cabbage",
    "name": "배추",
@@ -29,6 +59,36 @@
     "percent": -27.9,
     "difference": -1303,
     "shops": 36
+   }
+  },
+  {
+   "id": "radish",
+   "name": "무",
+   "group": "곡물·채소",
+   "unit": "1개",
+   "day": "20261231",
+   "price": 1765,
+   "shops": 48,
+   "byCity": false,
+   "mart": 1549,
+   "market": 2199,
+   "week": {
+    "day": "20261224",
+    "percent": -4.2,
+    "difference": -78,
+    "shops": 40
+   },
+   "month": {
+    "day": "20261203",
+    "percent": -8.7,
+    "difference": -169,
+    "shops": 42
+   },
+   "year": {
+    "day": "20260102",
+    "percent": -24.9,
+    "difference": -596,
+    "shops": 41
    }
   },
   {
@@ -576,28 +636,28 @@
    "name": "돼지 삼겹살",
    "group": "고기·계란·우유",
    "unit": "100g",
-   "day": "20270101",
-   "price": 2633,
+   "day": "20270102",
+   "price": 2623,
    "shops": 18,
    "byCity": true,
    "mart": null,
    "market": null,
    "week": {
-    "day": "20261227",
-    "percent": -4.4,
-    "difference": -120,
+    "day": "20261228",
+    "percent": -5.5,
+    "difference": -153,
     "shops": 18
    },
    "month": {
-    "day": "20261204",
-    "percent": -6.5,
-    "difference": -184,
+    "day": "20261205",
+    "percent": -6.4,
+    "difference": -180,
     "shops": 18
    },
    "year": {
-    "day": "20260104",
-    "percent": -4.2,
-    "difference": -116,
+    "day": "20260105",
+    "percent": -3.2,
+    "difference": -88,
     "shops": 18
    }
   },
@@ -606,28 +666,28 @@
    "name": "돼지 목살",
    "group": "고기·계란·우유",
    "unit": "100g",
-   "day": "20270101",
-   "price": 2452,
+   "day": "20270102",
+   "price": 2441,
    "shops": 18,
    "byCity": true,
    "mart": null,
    "market": null,
    "week": {
-    "day": "20261227",
-    "percent": -4.6,
-    "difference": -117,
+    "day": "20261228",
+    "percent": -6.0,
+    "difference": -157,
     "shops": 18
    },
    "month": {
-    "day": "20261204",
-    "percent": -7.3,
-    "difference": -193,
+    "day": "20261205",
+    "percent": -7.5,
+    "difference": -197,
     "shops": 18
    },
    "year": {
-    "day": "20260104",
-    "percent": -3.4,
-    "difference": -86,
+    "day": "20260105",
+    "percent": -2.1,
+    "difference": -52,
     "shops": 18
    }
   },
@@ -636,28 +696,28 @@
    "name": "한우 등심 1등급",
    "group": "고기·계란·우유",
    "unit": "100g",
-   "day": "20270101",
-   "price": 11072,
+   "day": "20270102",
+   "price": 11054,
    "shops": 18,
    "byCity": true,
    "mart": null,
    "market": null,
    "week": {
-    "day": "20261227",
-    "percent": 6.4,
-    "difference": 663,
+    "day": "20261228",
+    "percent": 6.6,
+    "difference": 683,
     "shops": 18
    },
    "month": {
-    "day": "20261204",
-    "percent": -3.3,
-    "difference": -376,
+    "day": "20261205",
+    "percent": -3.2,
+    "difference": -362,
     "shops": 18
    },
    "year": {
-    "day": "20260104",
-    "percent": 7.2,
-    "difference": 744,
+    "day": "20260105",
+    "percent": 6.4,
+    "difference": 666,
     "shops": 18
    }
   },
@@ -666,28 +726,28 @@
    "name": "미국산 소갈비살",
    "group": "고기·계란·우유",
    "unit": "100g",
-   "day": "20270101",
-   "price": 6140,
+   "day": "20270102",
+   "price": 6193,
    "shops": 18,
    "byCity": true,
    "mart": null,
    "market": null,
    "week": {
-    "day": "20261227",
-    "percent": 6.6,
-    "difference": 381,
+    "day": "20261228",
+    "percent": 7.5,
+    "difference": 434,
     "shops": 18
    },
    "month": {
-    "day": "20261204",
-    "percent": 0.5,
-    "difference": 33,
+    "day": "20261205",
+    "percent": 1.4,
+    "difference": 86,
     "shops": 18
    },
    "year": {
-    "day": "20260104",
-    "percent": 22.6,
-    "difference": 1133,
+    "day": "20260105",
+    "percent": 23.7,
+    "difference": 1186,
     "shops": 18
    }
   },
@@ -696,28 +756,28 @@
    "name": "닭고기",
    "group": "고기·계란·우유",
    "unit": "1kg",
-   "day": "20270101",
-   "price": 6322,
+   "day": "20270102",
+   "price": 6273,
    "shops": 18,
    "byCity": true,
    "mart": null,
    "market": null,
    "week": {
-    "day": "20261227",
-    "percent": 28.8,
-    "difference": 1412,
+    "day": "20261228",
+    "percent": 25.8,
+    "difference": 1286,
     "shops": 18
    },
    "month": {
-    "day": "20261204",
-    "percent": 23.7,
-    "difference": 1213,
+    "day": "20261205",
+    "percent": 22.8,
+    "difference": 1164,
     "shops": 18
    },
    "year": {
-    "day": "20260104",
-    "percent": 5.7,
-    "difference": 339,
+    "day": "20260105",
+    "percent": 4.8,
+    "difference": 290,
     "shops": 18
    }
   },
@@ -726,28 +786,28 @@
    "name": "계란 30구(일반란)",
    "group": "고기·계란·우유",
    "unit": "30구",
-   "day": "20270101",
-   "price": 7310,
+   "day": "20270102",
+   "price": 7378,
    "shops": 18,
    "byCity": true,
    "mart": null,
    "market": null,
    "week": {
-    "day": "20261227",
-    "percent": 2.7,
-    "difference": 195,
+    "day": "20261228",
+    "percent": 3.7,
+    "difference": 263,
     "shops": 18
    },
    "month": {
-    "day": "20261204",
-    "percent": 6.0,
-    "difference": 412,
+    "day": "20261205",
+    "percent": 7.0,
+    "difference": 480,
     "shops": 18
    },
    "year": {
-    "day": "20260104",
-    "percent": 2.4,
-    "difference": 173,
+    "day": "20260105",
+    "percent": 3.4,
+    "difference": 241,
     "shops": 18
    }
   },
@@ -756,29 +816,59 @@
    "name": "흰우유",
    "group": "고기·계란·우유",
    "unit": "1L",
-   "day": "20270101",
-   "price": 2918,
+   "day": "20270102",
+   "price": 2915,
    "shops": 18,
    "byCity": true,
    "mart": null,
    "market": null,
    "week": {
-    "day": "20261227",
+    "day": "20261228",
+    "percent": -0.3,
+    "difference": -8,
+    "shops": 18
+   },
+   "month": {
+    "day": "20261205",
     "percent": -0.2,
     "difference": -5,
     "shops": 18
    },
-   "month": {
-    "day": "20261204",
-    "percent": -0.0,
-    "difference": -1,
+   "year": {
+    "day": "20260105",
+    "percent": 0.6,
+    "difference": 17,
     "shops": 18
+   }
+  },
+  {
+   "id": "hairtail",
+   "name": "갈치(국산 냉동)",
+   "group": "수산물",
+   "unit": "1마리",
+   "day": "20261231",
+   "price": 8362,
+   "shops": 10,
+   "byCity": false,
+   "mart": 8362,
+   "market": null,
+   "week": {
+    "day": "20261223",
+    "percent": -25.1,
+    "difference": -2836,
+    "shops": 8
+   },
+   "month": {
+    "day": "20261202",
+    "percent": -20.4,
+    "difference": -2016,
+    "shops": 9
    },
    "year": {
-    "day": "20260104",
-    "percent": 0.7,
-    "difference": 21,
-    "shops": 18
+    "day": "20251230",
+    "percent": 3.6,
+    "difference": 302,
+    "shops": 5
    }
   },
   {
@@ -809,6 +899,36 @@
     "percent": -1.1,
     "difference": -52,
     "shops": 5
+   }
+  },
+  {
+   "id": "shrimp",
+   "name": "흰다리새우(수입 냉동)",
+   "group": "수산물",
+   "unit": "10마리",
+   "day": "20261231",
+   "price": 5111,
+   "shops": 37,
+   "byCity": false,
+   "mart": 5419,
+   "market": 4708,
+   "week": {
+    "day": "20261224",
+    "percent": -6.0,
+    "difference": -321,
+    "shops": 35
+   },
+   "month": {
+    "day": "20261203",
+    "percent": -2.2,
+    "difference": -116,
+    "shops": 35
+   },
+   "year": {
+    "day": "20260102",
+    "percent": -3.8,
+    "difference": -191,
+    "shops": 30
    }
   },
   {
@@ -6687,7 +6807,8 @@
    "20261229": 2778,
    "20261230": 2772,
    "20261231": 2632,
-   "20270101": 2633
+   "20270101": 2633,
+   "20270102": 2623
   },
   "pork-neck": {
    "20251221": 2386,
@@ -7066,7 +7187,8 @@
    "20261229": 2601,
    "20261230": 2603,
    "20261231": 2454,
-   "20270101": 2452
+   "20270101": 2452,
+   "20270102": 2441
   },
   "beef-sirloin": {
    "20251221": 9877,
@@ -7445,7 +7567,8 @@
    "20261229": 10403,
    "20261230": 10302,
    "20261231": 12123,
-   "20270101": 11072
+   "20270101": 11072,
+   "20270102": 11054
   },
   "beef-import": {
    "20251221": 4583,
@@ -7824,7 +7947,8 @@
    "20261229": 5759,
    "20261230": 5759,
    "20261231": 6140,
-   "20270101": 6140
+   "20270101": 6140,
+   "20270102": 6193
   },
   "chicken": {
    "20251221": 5630,
@@ -8203,7 +8327,8 @@
    "20261229": 4987,
    "20261230": 4973,
    "20261231": 6322,
-   "20270101": 6322
+   "20270101": 6322,
+   "20270102": 6273
   },
   "egg": {
    "20251221": 7026,
@@ -8582,7 +8707,8 @@
    "20261229": 7115,
    "20261230": 7041,
    "20261231": 7310,
-   "20270101": 7310
+   "20270101": 7310,
+   "20270102": 7378
   },
   "milk": {
    "20251221": 2894,
@@ -8961,7 +9087,8 @@
    "20261229": 2922,
    "20261230": 2921,
    "20261231": 2918,
-   "20270101": 2918
+   "20270101": 2918,
+   "20270102": 2915
   },
   "mackerel": {
    "20251222": 4185,
